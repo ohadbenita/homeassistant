@@ -56,9 +56,11 @@ automation:
     mode: restart
     trigger:
       - platform: state
-        entity_id:
-          - binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1
-          - input_boolean.away_mode
+        entity_id: binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1
+        to: 'on'
+      - platform: state
+        entity_id: input_boolean.away_mode
+        to: 'off'
       - platform: homeassistant
         event: start
     action:
