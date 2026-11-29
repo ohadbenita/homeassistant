@@ -420,21 +420,21 @@ automation:
           {{ states.update | selectattr('state', 'eq', 'on') | list | count > 0 }}
       - variables:
           pending_updates: >-
-            {{ states.update | selectattr('state', 'eq', 'on') | list }}
+            {{ states.update | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
           message: >-
             Pending updates:
             {% for update in pending_updates %}
-            • {{ update.attributes.friendly_name }} ({{ update.attributes.installed_version }} → {{ update.attributes.latest_version }})
+            • {{ state_attr(update, 'friendly_name') }} ({{ state_attr(update, 'installed_version') }} → {{ state_attr(update, 'latest_version') }})
             {% endfor %}
             Choose individual updates below, or install all.
           data:
             inline_keyboard: >-
               {% set ns = namespace(rows=[]) %}
               {% for update in pending_updates %}
-              {% set ns.rows = ns.rows + [update.attributes.friendly_name ~ ':/update_' ~ update.entity_id] %}
+              {% set ns.rows = ns.rows + [state_attr(update, 'friendly_name') ~ ':/update_' ~ update] %}
               {% endfor %}
               {% set ns.rows = ns.rows + ['Update all:/trigger_pending_updates, Snooze (EOW):/snooze_firmware_updates'] %}
               {{ ns.rows }}

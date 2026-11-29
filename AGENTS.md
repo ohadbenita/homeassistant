@@ -1,5 +1,9 @@
 # Agent instructions
 
+## Repository changes
+
+- Finish repository changes with validation and a reviewable pull request. Push the task branch and open a PR; do not leave completed changes only in the local workspace.
+
 ## Home Assistant dashboards
 
 - Dashboard layouts and Lovelace cards are UI-managed in the live Home Assistant instance; they are not stored in this repository. Start at **Settings → Dashboards**, select the dashboard, and inspect its views before editing. Do not assume `packages/dashboard.yaml` contains dashboard cards; it only defines shared template sensors.
