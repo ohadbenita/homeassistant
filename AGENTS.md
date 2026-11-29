@@ -6,3 +6,13 @@
 - Read [the dashboard map](docs/dashboards.md) for known dashboard names, URLs, and their repository-backed entities.
 - The kitchen weather screensaver includes custom JavaScript inside a `custom:mod-card`. Keep the visible chips, tap behavior, and popup filters consistent when changing parcel or post-office behavior.
 - Keep entity logic and automations in YAML packages. The screensaver's visual card configuration remains in the Home Assistant dashboard editor.
+
+## Beelink
+
+- Connect to the Beelink with the SSH alias `beelink` (`ssh beelink`). The alias and key are configured in `~/.ssh/config`; do not copy or expose private key material.
+- Jellyfin and the media stack run on the Beelink. The active Compose file is `/opt/stacks/media/compose.yaml`.
+- Its tracked config is `/opt/stacks/docker-config/beelink/media/docker-compose.yaml` in the `codex/shared-container-configs` branch. Keep the active and tracked copies in sync when changing the stack.
+- WUD mounts the active media directory at `/compose/media` inside `admin-wud`; its Compose trigger reads `/compose/media/compose.yaml`.
+- For services whose WUD Compose-trigger image pulls repeatedly fail with registry `retry-after`, route that service to `docker.local` (`wud.trigger.include=docker.local,telegram.infra`), set `wud.trigger.dockercompose.media.enabled=false`, and `wud.rollback.enable=true`. The Beelink's opt-in Docker trigger is auto-enabled with rollback and supports registry retries; the Compose trigger does not retry these failures.
+- Keep the active and tracked Compose copies aligned and recreate only the affected service so WUD sees its updated labels. Validate the Compose file and service health afterward.
+- Inspect or manage the stack remotely, for example: `ssh beelink 'docker ps'` and `ssh beelink 'docker compose -f /opt/stacks/media/compose.yaml ps'`.
