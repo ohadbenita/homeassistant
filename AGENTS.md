@@ -14,5 +14,6 @@
 - Its tracked config is `/opt/stacks/docker-config/beelink/media/docker-compose.yaml` in the `codex/shared-container-configs` branch. Keep the active and tracked copies in sync when changing the stack.
 - WUD mounts the active media directory at `/compose/media` inside `admin-wud`; its Compose trigger reads `/compose/media/compose.yaml`.
 - For services whose WUD Compose-trigger image pulls repeatedly fail with registry `retry-after`, route that service to `docker.local` (`wud.trigger.include=docker.local,telegram.infra`), set `wud.trigger.dockercompose.media.enabled=false`, and `wud.rollback.enable=true`. The Beelink's opt-in Docker trigger is auto-enabled with rollback and supports registry retries; the Compose trigger does not retry these failures.
+- Mutable tags such as `latest` need `wud.watch.digest=true`; update or remove the tag filter so it admits the mutable tag.
 - Keep the active and tracked Compose copies aligned and recreate only the affected service so WUD sees its updated labels. Validate the Compose file and service health afterward.
 - Inspect or manage the stack remotely, for example: `ssh beelink 'docker ps'` and `ssh beelink 'docker compose -f /opt/stacks/media/compose.yaml ps'`.
