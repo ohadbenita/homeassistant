@@ -17,3 +17,10 @@
 - Mutable tags such as `latest` need `wud.watch.digest=true`; update or remove the tag filter so it admits the mutable tag.
 - Keep the active and tracked Compose copies aligned and recreate only the affected service so WUD sees its updated labels. Validate the Compose file and service health afterward.
 - Inspect or manage the stack remotely, for example: `ssh beelink 'docker ps'` and `ssh beelink 'docker compose -f /opt/stacks/media/compose.yaml ps'`.
+
+## Kitchen tablet dashboard verification
+
+- Verify every visual dashboard change on the physical kitchen tablet in its normal full-screen orientation before calling the change complete. Capture a screenshot after the change and check that the intended content fills its space without clipping or leaving unintended gaps.
+- If dimming hides the layout, record the current **Screensaver** checkbox state in Kiosk Satellite Remote, temporarily turn off that top checkbox, save the dashboard, reload the tablet page, and wait for the dashboard to finish loading. Use the live capture's **Refresh** and **Full size** controls to inspect and save the screenshot; the **Take snapshot** control captures the tablet's physical camera instead of its screen.
+- If reload and capture do not show the dashboard, restart the kiosk app only when authorized, wait for remote control to reconnect, and retry once. A black, stale, or loading capture is not visual verification; report the limitation and leave the change unverified.
+- Restore the Screensaver checkbox to its recorded state after capturing the screenshot, preserve its existing mode and dim level, and confirm the restored setting. Leave the tablet on its normal dashboard view.
