@@ -36,6 +36,7 @@ command_line:
 
 shell_command:
   download_latest_mp4_timelapse: '/config/scripts/download_latest_timelapse.sh'
+  get_3d_printer_snapshot_size: "stat -c %s {{ filename }} 2>/dev/null || echo 0"
 
 
 script:
@@ -159,6 +160,8 @@ automation:
         to: complete
 
     action:
+      - variables:
+          snapshot_file: "/config/snapshots/3d_printer_snapshot_{{ now().timestamp() | int }}.jpg"
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
@@ -175,20 +178,29 @@ automation:
             Bed: {{ states('sensor.creality_ender_v3_ke_bed_temperature') }}°C
             (target {{ states('number.creality_ender_v3_ke_bed_target') }}°C).
 
-      - action: camera.snapshot
-        continue_on_error: true
-        data:
-          entity_id: camera.study_rpi3b_creality_nebula
-          filename: "/config/snapshots/3d_printer_snapshot.jpg"
-
-      - delay: '00:00:02'
-
-      - action: telegram_bot.send_photo
-        continue_on_error: true
-        data:
-          chat_id: !secret telegram_homeassistant_notifications_chat_id
-          file: "/config/snapshots/3d_printer_snapshot.jpg"
-          caption: "Print complete: {{ states('sensor.creality_ender_v3_ke_filename') }}"
+      - repeat:
+          count: 3
+          sequence:
+            - action: camera.snapshot
+              continue_on_error: true
+              data:
+                entity_id: camera.study_rpi3b_creality_nebula
+                filename: "{{ snapshot_file }}"
+            - delay: "00:00:02"
+            - action: shell_command.get_3d_printer_snapshot_size
+              data:
+                filename: "{{ snapshot_file }}"
+              response_variable: snapshot_size
+            - if:
+                - condition: template
+                  value_template: "{{ snapshot_size.stdout | int(0) > 0 }}"
+              then:
+                - action: telegram_bot.send_photo
+                  data:
+                    chat_id: !secret telegram_homeassistant_notifications_chat_id
+                    file: "{{ snapshot_file }}"
+                    caption: "Print complete: {{ states('sensor.creality_ender_v3_ke_filename') }}"
+                - stop: Snapshot sent
 
   - alias: "Send picture once printing is in error"
     id: 3d_printer_send_snapshot_when_in_error
