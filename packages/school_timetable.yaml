@@ -58,13 +58,12 @@ automation:
       - platform: state
         entity_id: binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1
         to: 'on'
-      - platform: state
-        entity_id: input_boolean.away_mode
-        to: 'off'
       - platform: homeassistant
         event: start
     action:
-      - action: esphome.ks_kitchen_fire_tablet_open_url
-        data:
-          url: http://127.0.0.1:2325/kitchen-weather/ambient
-          hold_mode: false
+      - condition: state
+        entity_id: binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1
+        state: 'on'
+      - action: switch.turn_off
+        target:
+          entity_id: switch.kitchen_fire_tablet_screensaver_active
