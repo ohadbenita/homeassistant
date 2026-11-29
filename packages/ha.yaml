@@ -460,6 +460,17 @@ automation:
             {% else %}
               {{ [selected_update] if is_state(selected_update, 'on') else [] }}
             {% endif %}
+          update_names: >-
+            {% set ns = namespace(names=[]) %}
+            {% for entity_id in update_entities %}
+              {% set identifier = device_id(entity_id) %}
+              {% set name = state_attr(entity_id, 'friendly_name') %}
+              {% if identifier %}
+                {% set name = device_attr(identifier, 'name_by_user') or device_attr(identifier, 'name') or name %}
+              {% endif %}
+              {% set ns.names = ns.names + [name or entity_id] %}
+            {% endfor %}
+            {{ ns.names | join(', ') }}
       - condition: template
         value_template: "{{ update_entities | count > 0 }}"
       - action: notify.send_message
@@ -480,7 +491,7 @@ automation:
               - action: notify.send_message
                 data:
                   entity_id: notify.telegram_bot_659000495_155103022
-                  message: "Update finished. A restart is required. Restart Home Assistant now?"
+                  message: "Update for {{ update_names }} finished. A Home Assistant restart is required. Restart now?"
                   data:
                     inline_keyboard:
                       - "Restart now:/restart_home_assistant, At 3 AM:/schedule_update_restart"
@@ -492,12 +503,12 @@ automation:
               - action: notify.send_message
                 data:
                   entity_id: notify.telegram_bot_659000495_155103022
-                  message: "The update did not finish within 2 hours. Check Home Assistant before trying again."
+                  message: "The update for {{ update_names }} did not finish within 2 hours. Check Home Assistant before trying again."
         default:
           - action: notify.send_message
             data:
               entity_id: notify.telegram_bot_659000495_155103022
-              message: "The update completed. No restart is required."
+              message: "The update for {{ update_names }} completed. No restart is required."
 
 
   - alias: "Update check firmware skipped helper"
