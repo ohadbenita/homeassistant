@@ -199,13 +199,12 @@ turn_everything_off:
         - input_boolean.turn_everything_off_failed
 
     - variables:
-        is_dark: "{{ is_state('sun.sun', 'below_horizon') }}"
-    - variables:
         lights_to_turn_off: >-
           {% set lights = expand('group.all_lights') | map(attribute='entity_id') | list %}
-          {{ lights | reject('equalto', 'switch.shelly1pmminig3_34b7dac88574_switch_0') | list if is_dark else lights }}
+          {{ lights | reject('equalto', 'switch.shelly1pmminig3_34b7dac88574_switch_0') | list
+             if is_state('sun.sun', 'below_horizon') else lights }}
 
-    - if: "{{ is_dark }}"
+    - if: "{{ is_state('sun.sun', 'below_horizon') }}"
       then:
         - action: homeassistant.turn_on
           target:
