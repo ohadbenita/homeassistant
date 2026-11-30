@@ -2,3 +2,7 @@
 away_mode:
   name: Away mode
   icon: mdi:shield-lock
+kitchen_tablet_screensaver_dimming:
+  name: Kitchen tablet screensaver dimming
+  icon: mdi:brightness-6
+  initial: true
