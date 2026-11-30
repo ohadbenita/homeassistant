@@ -199,6 +199,17 @@ turn_everything_off:
         - input_boolean.turn_everything_off_failed
 
     - variables:
+        is_dark: "{{ is_state('sun.sun', 'below_horizon') }}"
+
+    - if: "{{ is_dark }}"
+      then:
+        - action: homeassistant.turn_on
+          target:
+            entity_id:
+              - light.parking_flood_light
+              - switch.shellyplus2pm_fcb467a684e8_switch_1
+
+    - variables:
         funny_suffix: >-
           {{ [
             "see you soon.",
@@ -212,9 +223,6 @@ turn_everything_off:
             "lights out.",
             "house asleep."
           ] | random }}
-
-    - variables:
-        is_dark: "{{ is_state('sun.sun', 'below_horizon') }}"
 
     - action: script.alexa_notification
       data:
@@ -273,14 +281,6 @@ turn_everything_off:
         color: '#2196F3'
         icon: mdi:blinds
 
-    - if: "{{ is_dark }}"
-      then:
-        - action: homeassistant.turn_on
-          target:
-            entity_id:
-              - light.parking_flood_light
-              - switch.shellyplus2pm_fcb467a684e8_switch_1
-
     # 2) Wait for either:
     #    - The entrance door is closed for 60s
     #    - OR no one is home for 10s
@@ -327,14 +327,6 @@ turn_everything_off:
         color: '#2196F3'
         icon: mdi:lock-check
 
-    - if: "{{ is_dark }}"
-      then:
-        - action: homeassistant.turn_off
-          target:
-            entity_id:
-              - light.parking_flood_light
-              - switch.shellyplus2pm_fcb467a684e8_switch_1
-
     # 3) Now set ALL public-space shutters using the same computed target
     - action: cover.set_cover_position
       target:
@@ -362,6 +354,13 @@ turn_everything_off:
         progress: 95
         color: '#2196F3'
         icon: mdi:blinds-horizontal-closed
+
+    - action: homeassistant.turn_off
+      target:
+        entity_id:
+          - switch.parking_flood_light_switch_0
+          - switch.shelly1pmminig3_34b7dac88574_switch_0
+          - switch.shellyplus2pm_fcb467a684e8_switch_1
 
     - action: input_boolean.turn_off
       entity_id: input_boolean.turn_everything_off_failed
