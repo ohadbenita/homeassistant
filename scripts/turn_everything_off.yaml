@@ -213,6 +213,23 @@ turn_everything_off:
             "house asleep."
           ] | random }}
 
+    - variables:
+        parking_flood_was_on: "{{ is_state('light.parking_flood_light', 'on') }}"
+        entrance_light_was_on: "{{ is_state('switch.shellyplus2pm_fcb467a684e8_switch_1', 'on') }}"
+        is_dark: >-
+          {{ is_state('sun.sun', 'below_horizon') or (state_attr('sun.sun', 'elevation') | float(90)) < 0 }}
+
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ is_dark }}"
+          sequence:
+            - action: homeassistant.turn_on
+              target:
+                entity_id:
+                  - light.parking_flood_light
+                  - switch.shellyplus2pm_fcb467a684e8_switch_1
+
     - action: script.alexa_notification
       data:
         alexa_device: media_player.kitchen_echo
@@ -315,6 +332,23 @@ turn_everything_off:
         progress: 75
         color: '#2196F3'
         icon: mdi:lock-check
+
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ is_dark }}"
+          sequence:
+            - if: "{{ not parking_flood_was_on }}"
+              then:
+                - action: homeassistant.turn_off
+                  target:
+                    entity_id: light.parking_flood_light
+
+            - if: "{{ not entrance_light_was_on }}"
+              then:
+                - action: homeassistant.turn_off
+                  target:
+                    entity_id: switch.shellyplus2pm_fcb467a684e8_switch_1
 
     # 3) Now set ALL public-space shutters using the same computed target
     - action: cover.set_cover_position
