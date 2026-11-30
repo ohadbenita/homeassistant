@@ -193,6 +193,44 @@ script:
 
 
 automation:
+  - alias: "Electricity meter phase voltage alerts"
+    id: energy_electricity_meter_phase_voltage_alerts
+    initial_state: true
+    trigger:
+      - platform: numeric_state
+        entity_id:
+          - sensor.electricity_meter_voltage_l1
+          - sensor.electricity_meter_voltage_l2
+          - sensor.electricity_meter_voltage_l3
+        above: 253
+        for:
+          minutes: 1
+        id: overvoltage
+      - platform: numeric_state
+        entity_id:
+          - sensor.electricity_meter_voltage_l1
+          - sensor.electricity_meter_voltage_l2
+          - sensor.electricity_meter_voltage_l3
+        below: 100
+        for:
+          minutes: 1
+        id: phase_loss
+    action:
+      - action: notify.send_message
+        data:
+          entity_id: notify.telegram_bot_659000495_155103022
+          message: >-
+            {% if trigger.id == 'overvoltage' %}Over-voltage{% else %}Possible phase loss{% endif %}
+            on {{ state_attr(trigger.entity_id, 'friendly_name') }}:
+            {{ trigger.to_state.state }} V.
+      - action: notify.mobile_app_ohadbenita
+        data:
+          title: "Electricity meter voltage alert"
+          message: >-
+            {% if trigger.id == 'overvoltage' %}Over-voltage{% else %}Possible phase loss{% endif %}
+            on {{ state_attr(trigger.entity_id, 'friendly_name') }}:
+            {{ trigger.to_state.state }} V.
+
   - alias: "Alert when solar system is inactive"
     id: energy_alert_when_solar_system_is_inactive
     initial_state: true
