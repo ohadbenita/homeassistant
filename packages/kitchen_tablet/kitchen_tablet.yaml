@@ -389,6 +389,7 @@ automation:
         entity_id:
           - binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1
           - input_boolean.away_mode
+          - input_boolean.kitchen_tablet_screensaver_dimming
         to:
           - 'on'
           - 'off'
@@ -407,7 +408,8 @@ automation:
     actions:
       - variables:
           dim: >-
-            {{ not (is_state('binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1', 'on')
+            {{ is_state('input_boolean.kitchen_tablet_screensaver_dimming', 'on')
+               and not (is_state('binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1', 'on')
                     and is_state('input_boolean.away_mode', 'off')) }}
       - condition: template
         value_template: >-
