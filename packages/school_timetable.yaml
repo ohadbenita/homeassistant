@@ -64,6 +64,6 @@ automation:
       - condition: state
         entity_id: binary_sensor.presence_sensor_fp2_69e2_presence_sensor_1
         state: 'on'
-      - action: switch.turn_off
+      - action: switch.turn_on
         target:
           entity_id: switch.kitchen_fire_tablet_screensaver_active
