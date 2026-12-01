@@ -1,5 +1,9 @@
 # Agent instructions
 
+## Starting work
+
+- Before starting a task, discard local changes, fetch `origin`, and reset the local `master` branch to `origin/master`. Create the task branch from that clean, up-to-date `master`; do not carry changes between tasks.
+
 ## Repository changes
 
 - Finish repository changes with validation and a reviewable pull request. Push the task branch and open a PR; do not leave completed changes only in the local workspace.
