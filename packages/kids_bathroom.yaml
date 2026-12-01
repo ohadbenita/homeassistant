@@ -118,6 +118,9 @@ automation:
                   entity_id:
                     - lock.clinic_door
                     - lock.kids_bathroom_door
+              - action: light.turn_on
+                target:
+                  entity_id: light.clinic_ceiling_led
         default:
           - action: lock.lock
             target:
