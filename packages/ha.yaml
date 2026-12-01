@@ -471,6 +471,7 @@ automation:
               {% set ns.names = ns.names + [name or entity_id] %}
             {% endfor %}
             {{ ns.names | join(', ') }}
+          requires_restart: "{{ update_entities | map('state_attr', 'requires_restart') | select('eq', true) | list | count > 0 }}"
       - condition: template
         value_template: "{{ update_entities | count > 0 }}"
       - action: notify.send_message
@@ -486,7 +487,7 @@ automation:
       - choose:
           - conditions:
               - condition: template
-                value_template: "{{ wait.completed and (update_entities | map('state_attr', 'requires_restart') | select('eq', true) | list | count > 0) }}"
+                value_template: "{{ wait.completed and (requires_restart | bool) }}"
             sequence:
               - action: notify.send_message
                 data:
