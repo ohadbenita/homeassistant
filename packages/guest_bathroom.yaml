@@ -1,5 +1,24 @@
 ---
 automation:
+  - alias: "Alert when a guest bathroom light sensor is unavailable"
+    id: guest_bathroom_sensor_unavailable_alert
+    initial_state: true
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.guest_bathroom_door_contact
+          - binary_sensor.guest_bathroom_presence
+        to: "unavailable"
+        for: "00:05:00"
+    action:
+      - action: notify.send_message
+        data:
+          entity_id: notify.telegram_bot_659000495_155103022
+          title: "Guest Bathroom Sensor Unavailable"
+          message: >-
+            {{ trigger.to_state.attributes.friendly_name }} has been unavailable for 5 minutes.
+            Check the sensor and replace its battery if needed.
+
   - alias: 'Turn on Guest Bathroom light on motion'
     id: guest_bathroom_turn_on_when_motion_detected
     initial_state: true
