@@ -46,7 +46,7 @@ template:
 
       - name: "Ohad iPhone Location Permission"
         state: >
-          {{ states('sensor.ohadbenita_location_permission') != 'Authorized Always' }}
+          {{ states('sensor.ohadbenita_location_permission_2') != 'Authorized Always' }}
         device_class: problem
 
       - name: "Rinat iPhone Location Permission"
@@ -73,7 +73,7 @@ template:
       - name: "Ohad iPhone Charging"
         unique_id: ohad_iphone_charging
         state: >
-          {% set s = states('sensor.ohadbenita_battery_state') | lower %}
+          {% set s = states('sensor.ohadbenita_battery_state_2') | lower %}
           {{ s in ['charging', 'full', 'wireless charging'] }}
         device_class: battery_charging
 
@@ -323,7 +323,7 @@ automation:
           exclude:
             entity_id:
               - sensor.ellas_iphone_battery_level
-              - sensor.ohadbenita_battery_level
+              - sensor.ohadbenita_battery_level_2
               - sensor.rinats_iphone_battery_level
               - sensor.rois_iphone_battery_level
               - sensor.adis_iphone_battery_level
@@ -739,14 +739,14 @@ automation:
           - sensor.rinats_iphone_storage
           - sensor.ellas_iphone_storage
           - sensor.adis_iphone_storage
-          - sensor.ohadbenita_storage
+          - sensor.ohadbenita_storage_2
         below: 2
 
     action:
-      - action: >
-          notify.mobile_app_{{
-            trigger.entity_id.split('.')[1].replace('_storage','')
-          }}
+      - action: notify.send_message
+        target:
+          entity_id: >
+            notify.{{ trigger.entity_id.split('.')[1].replace('_storage','') }}
         data:
           message: >
             {{ state_attr(trigger.entity_id, 'friendly_name') }} Storage Report:
@@ -768,7 +768,9 @@ automation:
           - binary_sensor.adi_iphone_location_permission
         to: 'on'
     action:
-      - action: notify.mobile_app_ohadbenita
+      - action: notify.send_message
+        target:
+          entity_id: notify.ohadbenita_2
         data:
           title: "Location Permission Problem"
           message: >

@@ -93,7 +93,7 @@
       entity_id: person.ohad_benita
       state: 'home'
     - condition: state
-      entity_id: sensor.ohadbenita_ssid
+      entity_id: sensor.ohadbenita_ssid_2
       state: 'Benita'
   action:
     - action: cover.set_cover_position
