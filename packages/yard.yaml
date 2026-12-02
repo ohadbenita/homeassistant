@@ -287,7 +287,6 @@ automation:
     trigger:
       - platform: state
         entity_id:
-          # - binary_sensor.kitchen_door_02_occupancy
           - binary_sensor.kitchen_door_contact
           - binary_sensor.kitchen_path_person
           - binary_sensor.kitchen_path_to_pergola_person
@@ -311,9 +310,6 @@ automation:
               after_offset: "-00:15:00"
         - condition: or
           conditions:
-            # - condition: state
-            #   entity_id: binary_sensor.kitchen_door_02_occupancy
-            #   state: "on"
             - condition: state
               entity_id: binary_sensor.kitchen_door_contact
               state: "on"
@@ -336,7 +332,6 @@ automation:
     trigger:
       - platform: state
         entity_id:
-          - binary_sensor.kitchen_door_02_occupancy
           - binary_sensor.kitchen_door_contact
           - binary_sensor.kitchen_path_person
           - binary_sensor.kitchen_path_to_pergola_person
