@@ -1,0 +1,8 @@
+Item,Quantity,Specification,Notes
+ESP32 DevKit,1,30-pin 2.54 mm ESP32-WROOM-32U development board with external U.FL/I-PEX Wi-Fi antenna connector,Not soldered to the shield; required for the separate Wi-Fi antenna port
+DX-SMART LR22 module,1,DX-LR22-900T22D at the frequency configured for the Zat link,Separate plug-in LoRa module
+Male pin header,1,1x7 2.54 mm straight through-hole header; 0.64 mm square posts,Install on the LR22 module to plug into J3
+LoRa SMA bulkhead pigtail,1,"Siretta ASMA010X174S11; 50 Ω RG174; SMA male plug to SMA female bulkhead; 100 mm coax","Panel-mount connector clamps to the left case wall and its male plug mates with the LR22 SMA female jack"
+Wi-Fi SMA bulkhead pigtail,1,"Siretta ASMG010X113S17; 50 Ω U.FL/I-PEX MHF-I plug to SMA female bulkhead; 100 mm coax","Panel-mount connector clamps to the rear case wall and connects to the ESP32-WROOM-32U DevKit antenna jack"
+LoRa antenna,1,50 Ω antenna matched to the configured LR22 frequency and bulkhead connector,Attach to the outside LoRa SMA bulkhead jack
+Wi-Fi antenna,1,2.4 GHz antenna matched to the Wi-Fi SMA bulkhead jack,Attach to the outside Wi-Fi SMA bulkhead jack

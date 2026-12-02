@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Zat_Shield") (type "KiCad") (uri "${KIPRJMOD}/../../zat-shield-footprints/Zat_Shield.pretty") (options "") (descr "Shared Zat shield footprints"))
+)

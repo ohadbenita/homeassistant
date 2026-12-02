@@ -1,0 +1,7 @@
+Item,Quantity,Specification,Notes
+DX-SMART LR22 module,1,DX-LR22-900T22D at the frequency configured for the Zat transmitter,Separate plug-in LoRa module
+Male pin header,1,1x7 2.54 mm straight through-hole header; 0.64 mm square posts,Install on the LR22 module to plug into board socket J2
+Wi-Fi SMA bulkhead pigtail,1,"Siretta ASMG010X113S17; 50 Ω U.FL / I-PEX MHF-I plug to SMA female bulkhead; 100 mm coax","Connects the ESP32-WROOM-32UE antenna jack to the rear case bulkhead; verify the DevKit has the WROOM-32U antenna connector"
+LoRa SMA bulkhead pigtail,1,"Siretta ASMA010X174S11; 50 Ω RG174; SMA male plug to SMA female bulkhead; 100 mm coax","Connects the LR22's SMA female jack to the front case bulkhead"
+Wi-Fi antenna,1,"2.4 GHz 50 Ω antenna with SMA male connector","Screws onto the outside Wi-Fi bulkhead jack"
+LoRa antenna,1,"Configured-band 50 Ω antenna with SMA male connector","Screws onto the outside LoRa bulkhead jack"
