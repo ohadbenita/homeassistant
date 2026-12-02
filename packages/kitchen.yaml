@@ -438,8 +438,11 @@ automation:
 
       - action: esphome.ks_kitchen_fire_tablet_notification
         data:
-          message: "דלת המקפיא במזווה פתוחה! נא לסגור אותה בהקדם."
-          title: "אזהרה"
+          message: >-
+            **המקפיא במזווה נשאר פתוח**
+
+            נא לסגור את הדלת בהקדם.
+          title: "⚠️ דלת פתוחה"
           duration: 0
           type: warning
           chime: false
