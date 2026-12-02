@@ -138,6 +138,13 @@ input_number:
     mode: box
 
 
+input_datetime:
+  lpg_alert_snoozed_until:
+    name: LPG Alert Snoozed Until
+    has_date: true
+    has_time: true
+
+
 input_boolean:
   yard_light_automations_bypass:
     name: Yard light automation bypass
@@ -742,6 +749,16 @@ automation:
       - platform: state
         entity_id: sensor.lpg_auto_switcher
         to: "on"
+      - platform: time
+        at: input_datetime.lpg_alert_snoozed_until
+
+    condition:
+      - condition: state
+        entity_id: sensor.lpg_auto_switcher
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{ as_timestamp(states('input_datetime.lpg_alert_snoozed_until'), 0) <= as_timestamp(now()) }}
 
     action:
       # Reuse the last captured snapshot (don’t take a second one)
@@ -762,6 +779,85 @@ automation:
 
             📹 [View Live Feed]({{ states('sensor.ha_base_url') }}/api/camera_proxy/camera.lpg_timercamera?token={{ state_attr('camera.lpg_timercamera', 'access_token') }})
           parse_mode: markdown
+          inline_keyboard:
+            - "Snooze 1 hour:/lpg_snooze_1h, Snooze 6 hours:/lpg_snooze_6h"
+            - "Snooze 1 day:/lpg_snooze_1d, Until next year:/lpg_snooze_next_year"
+            - "Resolve snooze:/lpg_snooze_resolve"
+
+
+  - alias: "LPG alert - handle Telegram snooze"
+    id: lpg_alert_handle_telegram_snooze
+    initial_state: true
+    mode: queued
+    trigger:
+      - platform: event
+        event_type: telegram_callback
+
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.event.data.data in [
+            '/lpg_snooze_1h', '/lpg_snooze_6h', '/lpg_snooze_1d',
+            '/lpg_snooze_next_year', '/lpg_snooze_resolve'
+          ] }}
+
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.data == '/lpg_snooze_resolve' }}"
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.lpg_alert_snoozed_until
+                data:
+                  timestamp: "{{ now().timestamp() | int }}"
+              - action: telegram_bot.send_message
+                data:
+                  chat_id: !secret telegram_homeassistant_notifications_chat_id
+                  message: "LPG alert snooze resolved. Alerts are active again."
+              - if:
+                  - condition: state
+                    entity_id: sensor.lpg_auto_switcher
+                    state: "on"
+                then:
+                  - action: telegram_bot.send_photo
+                    data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      file: "/config/snapshots/lpg_auto_switcher_snapshot.jpg"
+                      caption: >-
+                        🚨 **LPG Auto-Switcher Alert**
+
+                        The snooze was resolved while the indicator is still **RED**.
+                        [Order a new LPG tank](https://www.pazgas.co.il/he/login_page/?requestOrigin=gasOrder)
+                      parse_mode: markdown
+                      inline_keyboard:
+                        - "Snooze 1 hour:/lpg_snooze_1h, Snooze 6 hours:/lpg_snooze_6h"
+                        - "Snooze 1 day:/lpg_snooze_1d, Until next year:/lpg_snooze_next_year"
+                        - "Resolve snooze:/lpg_snooze_resolve"
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.data != '/lpg_snooze_resolve' }}"
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.lpg_alert_snoozed_until
+                data:
+                  timestamp: >-
+                    {% if trigger.event.data.data == '/lpg_snooze_next_year' %}
+                      {{ as_timestamp(strptime((now().year + 1) ~ '-01-01 00:00:00', '%Y-%m-%d %H:%M:%S')) | int }}
+                    {% else %}
+                      {{ (now().timestamp() + {
+                        '/lpg_snooze_1h': 3600,
+                        '/lpg_snooze_6h': 21600,
+                        '/lpg_snooze_1d': 86400
+                      }[trigger.event.data.data]) | int }}
+                    {% endif %}
+              - action: telegram_bot.send_message
+                data:
+                  chat_id: !secret telegram_homeassistant_notifications_chat_id
+                  message: >-
+                    LPG alert snoozed until {{ as_local(as_datetime(states('input_datetime.lpg_alert_snoozed_until'))).strftime('%Y-%m-%d %H:%M') }}.
 
 
   - alias: "Alert: LPG camera battery is low"
