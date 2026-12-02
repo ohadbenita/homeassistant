@@ -254,6 +254,8 @@ def main():
         add_track(board, net_items[raw_net], source, escape, 0.15)
         if efuse == "U3":
             lower = (escape_x, 134.0)
+            # The monitor input is a high-impedance sense branch, not part of the load-current path.
+            add_track(board, net_items[raw_net], escape, xy(pad("U4", 1)), 0.2)
             add_track(board, net_items[raw_net], escape, lower, 1.2)
             add_track(board, net_items[raw_net], lower, target, 1.2)
         else:

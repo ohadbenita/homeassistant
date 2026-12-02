@@ -20,6 +20,8 @@ The budget sensor measures the complete 5 V system rail, including the ESP32 and
 ## Files
 
 - `generate_design.py` is the SKiDL electrical source; it exports `netlist.json`, which drives the editable KiCad 4-layer PCB.
+- `USB_C_Power_Hub_V2.ses` preserves the FreeRouting session used for the routed board.
+- `USB_C_Power_Hub_V2.kicad_dru` adds JLCPCB plated-hole and via-hole clearances to KiCad DRC.
 - `esphome/usb_c_power_hub.yaml`: firmware configuration; copy the matching keys from `secrets.example.yaml` into a local ignored `secrets.yaml` before compiling or flashing.
 - `BOM.csv` and `ACCESSORIES.csv`: grouped parts and separately sourced modules. `fabrication/` contains Gerbers, drill files, JLCPCB assembly files, raw positions, and the fabrication archive.
 
@@ -30,13 +32,17 @@ The design scripts use KiCad 10 `pcbnew` and SKiDL. Run them with the same pinne
 ```sh
 docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work kicad-skidl:10.0.8 python3 generate_design.py
 docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work kicad/kicad:10.0.8 python3 generate_board.py
-docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work kicad/kicad:10.0.8 python3 route_board.py export
+docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work kicad/kicad:10.0.8 python3 route_board.py import
 docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work kicad/kicad:10.0.8 kicad-cli pcb drc --severity-all --output USB_C_Power_Hub_V2.drc.txt USB_C_Power_Hub_V2.kicad_pcb
 ```
 
-`route_board.py export|import` exchanges a Specctra DSN/SES with FreeRouting. Run `tools/package_fabrication.sh` after routing to refresh Gerbers, drills, the raw KiCad positions, the JLCPCB CPL, and the Gerber/drill archive. The CPL is checked against the assembly BOM; the USB-C connectors remain included even though their footprints also contain mechanical anchor pads.
+`route_board.py export|import` exchanges a Specctra DSN/SES with FreeRouting. The committed session lets `import` reproduce the current route; `export` starts a new FreeRouting pass after a design change. The import step applies the verified CC2 escape and ground-plane connections, then removes four unused autorouter vias. Run `tools/package_fabrication.sh` after routing to refresh Gerbers, drills, the raw KiCad positions, the JLCPCB CPL, and the Gerber/drill archive. The CPL is checked against the assembly BOM; the USB-C connectors remain included even though their footprints also contain mechanical anchor pads.
 
-The current routed layout still has 8 open electrical connections in KiCad DRC. The JLCPCB files are generated for review only; do not order this revision until those opens are routed and the board is checked again.
+KiCad 10.0.8 DRC reports zero violations and zero unconnected items on the routed board. The JLCPCB files are prepared for review and quotation; no order has been placed.
+
+## JLCPCB target
+
+Quote as a 4-layer, 1.6 mm FR-4 board with 1 oz copper. The smallest vias are 0.6 mm pads with 0.3 mm drills, giving a 0.15 mm annular ring. JLCPCB lists that ring as its absolute multilayer minimum and recommends 0.20 mm, so request DFM confirmation before ordering.
 
 ## Prototype boundary
 

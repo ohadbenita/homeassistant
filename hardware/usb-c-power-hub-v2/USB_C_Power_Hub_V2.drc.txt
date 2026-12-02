@@ -1,69 +1,10 @@
 ** Drc report for USB_C_Power_Hub_V2.kicad_pcb **
-** Created on 2026-12-02T01:33:57 **
+** Created on 2026-12-02T02:45:30 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 9 DRC violations **
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(66.4756 mm, 132.6994 mm): Via [3V3] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(184.6214 mm, 155.6786 mm): Via [PORT_8_CC2_SOURCE] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(65.8757 mm, 29.2993 mm): Via [PD_ISET] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(115.0264 mm, 127.4523 mm): Via [COIL_PORT_8] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(184.6417 mm, 146.3417 mm): Via [COIL_PORT_8] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(205.1110 mm, 143.7140 mm): Via [PORT_9_REF] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(55.3382 mm, 122.3996 mm): Via [BANK_A_OVLO] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(60.2000 mm, 122.5500 mm): Via [5V_BANK_A_RAW] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(58.3427 mm, 121.0134 mm): Via [BANK_A_DVDT] on F.Cu - B.Cu
+** Found 0 DRC violations **
 
-** Found 8 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(74.8625 mm, 136.3250 mm): Pad 3 [GND] of U4 on F.Cu
-    @(77.1375 mm, 135.0250 mm): Pad 8 [GND] of U4 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(201.4459 mm, 110.3408 mm): Track [GND] on In1.Cu, length 63.9267 mm
-    @(182.8250 mm, 118.0000 mm): Track [GND] on F.Cu, length 0.4248 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(174.7821 mm, 169.6004 mm): Track [3V3] on F.Cu, length 1.1683 mm
-    @(151.4231 mm, 173.2269 mm): Track [3V3] on F.Cu, length 3.2907 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(174.7821 mm, 167.1389 mm): Track [3V3] on F.Cu, length 4.0793 mm
-    @(162.8625 mm, 136.9750 mm): Track [3V3] on F.Cu, length 2.5464 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(184.6417 mm, 146.3417 mm): Track [COIL_PORT_8] on F.Cu, length 1.2138 mm
-    @(114.8100 mm, 127.2359 mm): Track [COIL_PORT_8] on F.Cu, length 0.3060 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(205.1110 mm, 143.7140 mm): Track [PORT_9_REF] on F.Cu, length 1.0097 mm
-    @(201.2500 mm, 170.9000 mm): Pad 10 [PORT_9_REF] of U17 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(132.9000 mm, 169.2500 mm): Pad 13 [PORT_6_CC2_SOURCE] of U14 on F.Cu
-    @(139.5000 mm, 154.8000 mm): Pad 24 [PORT_6_CC2_SOURCE] of K6 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(74.8625 mm, 135.0250 mm): Pad 1 [5V_BANK_A_RAW] of U4 on F.Cu
-    @(60.2000 mm, 122.5500 mm): Track [5V_BANK_A_RAW] on F.Cu, length 11.4500 mm
+** Found 0 unconnected pads **
 
 ** Found 0 Footprint errors **
 
