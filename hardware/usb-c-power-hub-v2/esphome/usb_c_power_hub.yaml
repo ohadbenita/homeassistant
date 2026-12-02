@@ -1,0 +1,535 @@
+substitutions:
+  device_name: usb-c-power-hub
+  friendly_name: USB-C Power Hub
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          id(requested_mask) = 0;
+          id(last_transition_ms) = millis();
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret esphome_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${friendly_name} Setup"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  frequency: 100kHz
+  scan: true
+
+globals:
+  - id: requested_mask
+    type: uint16_t
+    restore_value: no
+    initial_value: "0"
+  - id: last_transition_ms
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+  - id: system_sensor_last_update
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+  - id: bank_a_sensor_last_update
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+  - id: bank_b_sensor_last_update
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+
+number:
+  - platform: template
+    id: power_budget_w
+    name: "USB Power Budget"
+    entity_category: config
+    unit_of_measurement: W
+    min_value: 10
+    max_value: 38
+    step: 1
+    initial_value: 35
+    restore_value: true
+    optimistic: true
+    mode: slider
+
+sensor:
+  - platform: ina219
+    address: 0x40
+    shunt_resistance: 0.005 ohm
+    max_voltage: 6.0V
+    max_current: 10.0A
+    update_interval: 1s
+    current:
+      id: system_current
+      name: "5V System Current"
+      accuracy_decimals: 2
+      device_class: current
+      state_class: measurement
+    power:
+      id: system_power
+      name: "5V System Power"
+      accuracy_decimals: 1
+      device_class: power
+      state_class: measurement
+      on_value:
+        then:
+          - lambda: id(system_sensor_last_update) = millis();
+    bus_voltage:
+      id: system_voltage
+      name: "5V System Voltage"
+      accuracy_decimals: 2
+      device_class: voltage
+      state_class: measurement
+  - platform: ina219
+    address: 0x41
+    shunt_resistance: 0.01 ohm
+    max_voltage: 6.0V
+    max_current: 4.5A
+    update_interval: 1s
+    current:
+      id: bank_a_current
+      name: "Power Bank A Current"
+      accuracy_decimals: 2
+      device_class: current
+      state_class: measurement
+    power:
+      id: bank_a_power
+      name: "Power Bank A Power"
+      accuracy_decimals: 1
+      device_class: power
+      state_class: measurement
+      on_value:
+        then:
+          - lambda: id(bank_a_sensor_last_update) = millis();
+    bus_voltage:
+      id: bank_a_voltage
+      name: "Power Bank A Voltage"
+      accuracy_decimals: 2
+      device_class: voltage
+      state_class: measurement
+  - platform: ina219
+    address: 0x42
+    shunt_resistance: 0.01 ohm
+    max_voltage: 6.0V
+    max_current: 4.5A
+    update_interval: 1s
+    current:
+      id: bank_b_current
+      name: "Power Bank B Current"
+      accuracy_decimals: 2
+      device_class: current
+      state_class: measurement
+    power:
+      id: bank_b_power
+      name: "Power Bank B Power"
+      accuracy_decimals: 1
+      device_class: power
+      state_class: measurement
+      on_value:
+        then:
+          - lambda: id(bank_b_sensor_last_update) = millis();
+    bus_voltage:
+      id: bank_b_voltage
+      name: "Power Bank B Voltage"
+      accuracy_decimals: 2
+      device_class: voltage
+      state_class: measurement
+  - platform: template
+    name: "USB Budget Remaining"
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 1s
+    lambda: |-
+      const float remaining = id(power_budget_w).state - id(system_power).state;
+      return remaining > 0.0f ? remaining : 0.0f;
+  - platform: template
+    name: "USB Budget Used"
+    unit_of_measurement: "%"
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 1s
+    lambda: |-
+      const float budget = id(power_budget_w).state;
+      if (budget <= 0.0f) return 0.0f;
+      return (id(system_power).state / budget) * 100.0f;
+
+switch:
+  - platform: gpio
+    id: port_1_relay
+    internal: true
+    pin: GPIO16
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_2_relay
+    internal: true
+    pin: GPIO17
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_3_relay
+    internal: true
+    pin: GPIO18
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_4_relay
+    internal: true
+    pin: GPIO19
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_5_relay
+    internal: true
+    pin: GPIO23
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_6_relay
+    internal: true
+    pin: GPIO25
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_7_relay
+    internal: true
+    pin: GPIO26
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_8_relay
+    internal: true
+    pin: GPIO27
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_9_relay
+    internal: true
+    pin: GPIO32
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    id: port_10_relay
+    internal: true
+    pin: GPIO33
+    restore_mode: ALWAYS_OFF
+
+  - platform: template
+    id: port_1_request
+    name: "USB Port 1"
+    lambda: return (id(requested_mask) & (1u << 0)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 0);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 0);
+          id(port_1_relay).turn_off();
+
+  - platform: template
+    id: port_2_request
+    name: "USB Port 2"
+    lambda: return (id(requested_mask) & (1u << 1)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 1);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 1);
+          id(port_2_relay).turn_off();
+
+  - platform: template
+    id: port_3_request
+    name: "USB Port 3"
+    lambda: return (id(requested_mask) & (1u << 2)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 2);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 2);
+          id(port_3_relay).turn_off();
+
+  - platform: template
+    id: port_4_request
+    name: "USB Port 4"
+    lambda: return (id(requested_mask) & (1u << 3)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 3);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 3);
+          id(port_4_relay).turn_off();
+
+  - platform: template
+    id: port_5_request
+    name: "USB Port 5"
+    lambda: return (id(requested_mask) & (1u << 4)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 4);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 4);
+          id(port_5_relay).turn_off();
+
+  - platform: template
+    id: port_6_request
+    name: "USB Port 6"
+    lambda: return (id(requested_mask) & (1u << 5)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 5);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 5);
+          id(port_6_relay).turn_off();
+
+  - platform: template
+    id: port_7_request
+    name: "USB Port 7"
+    lambda: return (id(requested_mask) & (1u << 6)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 6);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 6);
+          id(port_7_relay).turn_off();
+
+  - platform: template
+    id: port_8_request
+    name: "USB Port 8"
+    lambda: return (id(requested_mask) & (1u << 7)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 7);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 7);
+          id(port_8_relay).turn_off();
+
+  - platform: template
+    id: port_9_request
+    name: "USB Port 9"
+    lambda: return (id(requested_mask) & (1u << 8)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 8);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 8);
+          id(port_9_relay).turn_off();
+
+  - platform: template
+    id: port_10_request
+    name: "USB Port 10"
+    lambda: return (id(requested_mask) & (1u << 9)) != 0;
+    turn_on_action:
+      - lambda: id(requested_mask) |= (1u << 9);
+    turn_off_action:
+      - lambda: |-
+          id(requested_mask) &= ~(1u << 9);
+          id(port_10_relay).turn_off();
+
+binary_sensor:
+  - platform: gpio
+    id: bank_a_fault
+    name: "Power Bank A Fault"
+    pin:
+      number: GPIO34
+      mode: INPUT
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+  - platform: gpio
+    id: bank_b_fault
+    name: "Power Bank B Fault"
+    pin:
+      number: GPIO35
+      mode: INPUT
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+  - platform: gpio
+    id: port_fault
+    name: "USB Port Power Fault"
+    pin:
+      number: GPIO13
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+  - platform: template
+    id: power_sensor_fault
+    name: "Power Sensor Fault"
+    entity_category: diagnostic
+    lambda: |-
+      const uint32_t now = millis();
+      const uint32_t stamps[3] = {id(system_sensor_last_update), id(bank_a_sensor_last_update), id(bank_b_sensor_last_update)};
+      const float watts[3] = {id(system_power).state, id(bank_a_power).state, id(bank_b_power).state};
+      for (int i = 0; i < 3; i++) {
+        if (stamps[i] == 0 || now - stamps[i] > 3000 || !std::isfinite(watts[i])) return true;
+      }
+      return false;
+  - platform: template
+    id: port_1_enabled
+    name: "USB Port 1 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_1_relay).state;
+  - platform: template
+    id: port_2_enabled
+    name: "USB Port 2 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_2_relay).state;
+  - platform: template
+    id: port_3_enabled
+    name: "USB Port 3 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_3_relay).state;
+  - platform: template
+    id: port_4_enabled
+    name: "USB Port 4 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_4_relay).state;
+  - platform: template
+    id: port_5_enabled
+    name: "USB Port 5 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_5_relay).state;
+  - platform: template
+    id: port_6_enabled
+    name: "USB Port 6 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_6_relay).state;
+  - platform: template
+    id: port_7_enabled
+    name: "USB Port 7 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_7_relay).state;
+  - platform: template
+    id: port_8_enabled
+    name: "USB Port 8 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_8_relay).state;
+  - platform: template
+    id: port_9_enabled
+    name: "USB Port 9 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_9_relay).state;
+  - platform: template
+    id: port_10_enabled
+    name: "USB Port 10 Enabled"
+    entity_category: diagnostic
+    lambda: return id(port_10_relay).state;
+
+
+text_sensor:
+  - platform: template
+    name: "Power Hub Status"
+    entity_category: diagnostic
+    update_interval: 1s
+    lambda: |-
+      if (id(power_sensor_fault).state) return {"Power sensor fault; outputs off"};
+      if (id(port_fault).state) return {"USB port fault; requests cleared"};
+      if (id(bank_a_fault).state || id(bank_b_fault).state) return {"Bank fault; affected requests cleared"};
+      if (id(system_power).state > id(power_budget_w).state) return {"Over budget; shedding loads"};
+      const bool requested[10] = {id(port_1_request).state, id(port_2_request).state, id(port_3_request).state, id(port_4_request).state, id(port_5_request).state, id(port_6_request).state, id(port_7_request).state, id(port_8_request).state, id(port_9_request).state, id(port_10_request).state};
+      const bool active[10] = {id(port_1_relay).state, id(port_2_relay).state, id(port_3_relay).state, id(port_4_relay).state, id(port_5_relay).state, id(port_6_relay).state, id(port_7_relay).state, id(port_8_relay).state, id(port_9_relay).state, id(port_10_relay).state};
+      for (int i = 0; i < 10; i++) if (requested[i] && !active[i]) return {"Waiting for power budget"};
+      return {"Ready"};
+
+interval:
+  - interval: 500ms
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          const uint32_t stamps[3] = {id(system_sensor_last_update), id(bank_a_sensor_last_update), id(bank_b_sensor_last_update)};
+          const float watts[3] = {id(system_power).state, id(bank_a_power).state, id(bank_b_power).state};
+          bool measurements_valid = true;
+          for (int i = 0; i < 3; i++) {
+            if (stamps[i] == 0 || now - stamps[i] > 3000 || !std::isfinite(watts[i])) measurements_valid = false;
+          }
+          const bool active[10] = {id(port_1_relay).state, id(port_2_relay).state, id(port_3_relay).state, id(port_4_relay).state, id(port_5_relay).state, id(port_6_relay).state, id(port_7_relay).state, id(port_8_relay).state, id(port_9_relay).state, id(port_10_relay).state};
+          auto set_relay = [&](int port, bool on) {
+            switch (port) {
+              case 0: if (on) id(port_1_relay).turn_on(); else id(port_1_relay).turn_off(); break;
+              case 1: if (on) id(port_2_relay).turn_on(); else id(port_2_relay).turn_off(); break;
+              case 2: if (on) id(port_3_relay).turn_on(); else id(port_3_relay).turn_off(); break;
+              case 3: if (on) id(port_4_relay).turn_on(); else id(port_4_relay).turn_off(); break;
+              case 4: if (on) id(port_5_relay).turn_on(); else id(port_5_relay).turn_off(); break;
+              case 5: if (on) id(port_6_relay).turn_on(); else id(port_6_relay).turn_off(); break;
+              case 6: if (on) id(port_7_relay).turn_on(); else id(port_7_relay).turn_off(); break;
+              case 7: if (on) id(port_8_relay).turn_on(); else id(port_8_relay).turn_off(); break;
+              case 8: if (on) id(port_9_relay).turn_on(); else id(port_9_relay).turn_off(); break;
+              case 9: if (on) id(port_10_relay).turn_on(); else id(port_10_relay).turn_off(); break;
+            }
+          };
+          if (!measurements_valid || id(port_fault).state) {
+            id(requested_mask) = 0;
+            for (int i = 0; i < 10; i++) if (active[i]) set_relay(i, false);
+            id(last_transition_ms) = now;
+            return;
+          }
+          if (id(bank_a_fault).state) {
+            id(requested_mask) &= ~0x001Fu;
+            for (int i = 0; i < 5; i++) if (active[i]) set_relay(i, false);
+            id(last_transition_ms) = now;
+            return;
+          }
+          if (id(bank_b_fault).state) {
+            id(requested_mask) &= ~0x03E0u;
+            for (int i = 5; i < 10; i++) if (active[i]) set_relay(i, false);
+            id(last_transition_ms) = now;
+            return;
+          }
+          const float total_w = id(system_power).state;
+          const float budget_w = id(power_budget_w).state;
+          const float bank_a_w = id(bank_a_power).state;
+          const float bank_b_w = id(bank_b_power).state;
+          int shed_port = -1;
+          if (bank_a_w > 19.0f) {
+            for (int i = 4; i >= 0; i--) if (active[i]) { shed_port = i; break; }
+          } else if (bank_b_w > 19.0f) {
+            for (int i = 9; i >= 5; i--) if (active[i]) { shed_port = i; break; }
+          } else if (total_w > budget_w) {
+            for (int i = 9; i >= 0; i--) if (active[i]) { shed_port = i; break; }
+          }
+          if (shed_port >= 0) {
+            if (now - id(last_transition_ms) >= 1000) {
+              set_relay(shed_port, false);
+              id(last_transition_ms) = now;
+            }
+            return;
+          }
+          if (total_w > budget_w || bank_a_w > 19.0f || bank_b_w > 19.0f) return;
+          if (now - id(last_transition_ms) < 1500) return;
+          const bool requested[10] = {id(port_1_request).state, id(port_2_request).state, id(port_3_request).state, id(port_4_request).state, id(port_5_request).state, id(port_6_request).state, id(port_7_request).state, id(port_8_request).state, id(port_9_request).state, id(port_10_request).state};
+          for (int i = 0; i < 10; i++) {
+            if (!requested[i] || active[i]) continue;
+            const float bank_w = (i < 5) ? bank_a_w : bank_b_w;
+            if (total_w + 9.5f > budget_w || bank_w + 9.5f > 19.0f) continue;
+            set_relay(i, true);
+            id(last_transition_ms) = now;
+            break;
+          }

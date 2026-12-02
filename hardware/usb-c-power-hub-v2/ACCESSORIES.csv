@@ -1,0 +1,6 @@
+Item,Quantity,Assembly note
+J2/J3 female 1x15 2.54 mm socket headers,2,Through-hole; hand-solder to match the Zat V2 ESP32 shield fit
+VQE50W-Q24-S5 isolated 5 V converter,1,Through-hole module PS1; hand-solder
+Solder jumper,1,JP1 ships open; bridge only when the shield should power DevKit VIN
+ESP32 DevKit WROOM-32U,1,External module; attach a suitable U.FL antenna
+USB-C PD charger,1,External input; must offer a 20 V / 3 A profile
