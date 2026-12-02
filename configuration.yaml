@@ -25,6 +25,8 @@ recorder:
       - sensor.*_wifi_signal_strength*
       - sensor.*estimated_distance*
       - sensor.*illuminance*
+      - sensor.*_radar_still_*
+      - binary_sensor.*espresense_kids_bathroom_connectivity*
     domains:
       - device_tracker
 
