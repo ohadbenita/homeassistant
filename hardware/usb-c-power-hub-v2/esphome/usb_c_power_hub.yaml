@@ -1,3 +1,4 @@
+---
 substitutions:
   device_name: usb-c-power-hub
   friendly_name: USB-C Power Hub
@@ -45,23 +46,23 @@ i2c:
 globals:
   - id: requested_mask
     type: uint16_t
-    restore_value: no
+    restore_value: false
     initial_value: "0"
   - id: last_transition_ms
     type: uint32_t
-    restore_value: no
+    restore_value: false
     initial_value: "0"
   - id: system_sensor_last_update
     type: uint32_t
-    restore_value: no
+    restore_value: false
     initial_value: "0"
   - id: bank_a_sensor_last_update
     type: uint32_t
-    restore_value: no
+    restore_value: false
     initial_value: "0"
   - id: bank_b_sensor_last_update
     type: uint32_t
-    restore_value: no
+    restore_value: false
     initial_value: "0"
 
 number:
