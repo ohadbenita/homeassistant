@@ -767,6 +767,8 @@ automation:
             The indicator window appears **RED**
             _(likely switched to the reserve tank)._
 
+            Please check that the reserve tank's valve is open as well.
+
             **Confidence:** {{ state_attr('sensor.lpg_auto_switcher', 'confidence') }}
 
             🔴 **Action required:**
@@ -824,6 +826,7 @@ automation:
                         🚨 **LPG Auto-Switcher Alert**
 
                         The snooze was resolved while the indicator is still **RED**.
+                        Please check that the reserve tank's valve is open as well.
                         [Order a new LPG tank](https://www.pazgas.co.il/he/login_page/?requestOrigin=gasOrder)
                       parse_mode: markdown
                       inline_keyboard:
