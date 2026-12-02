@@ -436,6 +436,29 @@ automation:
       - action: input_boolean.turn_on
         entity_id: input_boolean.should_announce_pantry_freezer_door_closed
 
+      - action: esphome.ks_kitchen_fire_tablet_notification
+        data:
+          message: "דלת המקפיא במזווה פתוחה! נא לסגור אותה בהקדם."
+          title: "אזהרה"
+          duration: 0
+          type: warning
+          chime: false
+          scale: 2
+          icon: mdi:fridge-alert
+          chime_file: ""
+          volume: 0
+          image: ""
+        response_variable: tablet_notification
+
+      - wait_for_trigger:
+          - platform: state
+            entity_id: binary_sensor.pantry_freezer_01_contact
+            to: 'off'
+
+      - action: esphome.ks_kitchen_fire_tablet_notification_dismiss
+        data:
+          id: "{{ tablet_notification.id }}"
+
 
   - alias: Pantry Freezer Closed Notification
     id: kitchen_pantry_freezer_closed
