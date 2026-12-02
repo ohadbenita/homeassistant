@@ -1,0 +1,8 @@
+Designator,Comment,Footprint,LCSC Part #,Quantity,DNP,Notes
+J1,RJ12 6P6C,Zat_Shield:CRJ030-G-TH_6P6C_THT,C3097721,1,,Through-hole; C3097721 is the stocked footprint-compatible EVERCOM alternative
+J2,LR22 female socket 1x7 2.54mm,Zat_Shield:DX-LR22_Module_Mount,C358721,1,,Through-hole socket
+"J3,J4",ESP32 DevKit female socket 1x15 2.54mm,Zat_Shield:ESP32_DevKit_1x15_Socket,C41417327,2,,Through-hole sockets
+"R1,R2",1 kΩ 0805,Resistor_SMD:R_0805_2012Metric,C17513,2,,
+D1,SMAJ6.0A,Diode_SMD:D_SMA,C3012431,1,,
+"C1,C2",100 µF 10 V 1210,Capacitor_SMD:C_1210_3225Metric,C23742,2,,
+C3,100 nF 0805,Capacitor_SMD:C_0805_2012Metric,C49678,1,,

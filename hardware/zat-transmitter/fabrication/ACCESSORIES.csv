@@ -1,0 +1,4 @@
+Item,Quantity,Specification,Notes
+DX-SMART LR22 module,1,DX-LR22-900T22D at the frequency configured for the Zat receiver,Separate plug-in LoRa module
+Male pin header,1,1x7 2.54 mm straight through-hole header; 0.64 mm square posts,Install on the LR22 module to plug into board socket J2
+LoRa antenna,1,Antenna with SMA male connector matched to the configured LR22 frequency,Attaches directly to the LR22 module SMA

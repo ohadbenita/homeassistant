@@ -1,0 +1,7 @@
+Ref,Val,Package,PosX,PosY,Rot,Side
+"C1","100 µF / 10 V","C_1210_3225Metric",42.000000,-39.200000,90.000000,top
+"C2","100 µF / 10 V","C_1210_3225Metric",48.000000,-39.200000,90.000000,top
+"C3","100 nF","C_0805_2012Metric",54.000000,-39.725000,90.000000,top
+"J1","ESP32 DevKit row A: 3V3 through GPIO23","ESP32_DevKit_1x15_Socket",45.780000,-7.540000,0.000000,top
+"J2","ESP32 DevKit row B: VIN through EN","ESP32_DevKit_1x15_Socket",45.780000,-32.939999,0.000000,top
+"J3","1x7 2.54 mm female socket","DX-LR22_Module_Mount",36.000000,-45.750000,90.000000,top

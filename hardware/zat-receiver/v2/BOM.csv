@@ -1,0 +1,5 @@
+Designator,Comment,Footprint,LCSC Part #,Quantity,DNP,Notes
+"J1,J2",ESP32 DevKit female socket 1x15 2.54mm,Zat_Shield:ESP32_DevKit_1x15_Socket,C41417327,2,,Through-hole sockets
+J3,LR22 female socket 1x7 2.54mm,Zat_Shield:DX-LR22_Module_Mount,C358721,1,,Through-hole socket
+"C1,C2",100 µF 10 V 1210,Capacitor_SMD:C_1210_3225Metric,C23742,2,,
+C3,100 nF 0805,Capacitor_SMD:C_0805_2012Metric,C49678,1,,
