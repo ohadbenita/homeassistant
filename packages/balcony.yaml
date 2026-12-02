@@ -321,30 +321,6 @@ automation:
         entity_id: light.parking_flood_light
 
 
-  - alias: "Turn off parking flood lights when no motion is detected"
-    id: yard_turn_off_parking_flood_light_when_no_motion_detected
-    initial_state: true
-    mode: single
-    trigger:
-      - platform: state
-        entity_id: binary_sensor.parking_stairs_01_occupancy
-        to: 'off'
-        for:
-          minutes: 15
-
-    condition:
-      - condition: state
-        entity_id: light.parking_flood_light
-        state: 'on'
-      - condition: state
-        entity_id: input_boolean.yard_light_automations_bypass
-        state: "off"
-
-    action:
-      - action: homeassistant.turn_off
-        entity_id: light.parking_flood_light
-
-
   - alias: "Turn on pergola fan light when motion is detected"
     id: balcony_turn_on_pergola_fan_light_when_motion_detected
     initial_state: false
