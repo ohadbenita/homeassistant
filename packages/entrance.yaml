@@ -34,7 +34,7 @@ automation:
           - platform: state
             entity_id: binary_sensor.entrance_door_contact
             to: 'off'
-      - delay: '00:00:30'
+      - delay: '00:01:00'
       - action: homeassistant.turn_off
         target:
           entity_id: switch.shellyplus2pm_fcb467a684e8_switch_1
