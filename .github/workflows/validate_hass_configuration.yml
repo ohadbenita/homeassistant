@@ -203,18 +203,10 @@ jobs:
                 --header "Authorization: Bearer $HA_TOKEN" \
                 --header "Content-Type: application/json" \
                 --data '{}' \
-                --max-time 30 \
-                "$HA_URL/api/services/command_line/reload"
+                --max-time 120 \
+                "$HA_URL/api/services/homeassistant/reload_all"
 
-              curl --fail --show-error --silent \
-                --request POST \
-                --header "Authorization: Bearer $HA_TOKEN" \
-                --header "Content-Type: application/json" \
-                --data '{}' \
-                --max-time 30 \
-                "$HA_URL/api/services/automation/reload"
-
-              echo "Home Assistant synced and reloaded automations for $short_sha."
+              echo "Home Assistant synced and reloaded all reloadable YAML configuration for $short_sha."
               exit 0
             fi
 
