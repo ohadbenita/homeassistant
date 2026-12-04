@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Usb_C_Power_Hub") (type "KiCad") (uri "${KIPRJMOD}/sym/Usb_C_Power_Hub.kicad_sym") (options "") (descr "USB-C Power Hub local symbols"))
+)

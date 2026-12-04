@@ -1,0 +1,9 @@
+/*.dsn
+/*.kicad_prl
+/freerouting_data/
+/freerouting_result.json
+/fabrication/positions.csv
+/tools/__pycache__/
+/__pycache__/
+/generate_design.log
+/skidl_REPL.log

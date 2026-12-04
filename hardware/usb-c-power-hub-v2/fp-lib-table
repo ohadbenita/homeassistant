@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Zat_Shield") (type "KiCad") (uri "${KIPRJMOD}/lib/Zat_Shield.pretty") (options "") (descr "Vendored ESP32 DevKit shield footprint from Zat V2"))
+  (lib (name "Power_Hub") (type "KiCad") (uri "${KIPRJMOD}/lib/Power_Hub.pretty") (options "") (descr "USB-C power hub custom footprints"))
+)

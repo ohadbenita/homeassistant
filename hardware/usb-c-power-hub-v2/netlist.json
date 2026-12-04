@@ -1,0 +1,3642 @@
+{
+  "parts": [
+    {
+      "ref": "J1",
+      "value": "USB-C PD input, 20V/3A",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "U1",
+      "value": "HUSB238 (20V / 3A strap)",
+      "footprint": "Package_DFN_QFN:WDFN-10-1EP_3x3mm_P0.5mm_EP1.8x2.5mm"
+    },
+    {
+      "ref": "R1",
+      "value": "22.6k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R2",
+      "value": "10R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R3",
+      "value": "49.9k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "D1",
+      "value": "10V VGS clamp",
+      "footprint": "Diode_SMD:D_SOD-123"
+    },
+    {
+      "ref": "Q1",
+      "value": "AO3401A",
+      "footprint": "Package_TO_SOT_SMD:SOT-23"
+    },
+    {
+      "ref": "C1",
+      "value": "1uF 25V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C2",
+      "value": "10uF 35V",
+      "footprint": "Capacitor_SMD:C_1210_3225Metric"
+    },
+    {
+      "ref": "PS1",
+      "value": "VQE50W-Q24-S5, 50W isolated",
+      "footprint": "Power_Hub:VQE50W_Q24_S5"
+    },
+    {
+      "ref": "R4",
+      "value": "5mR 2W 1%",
+      "footprint": "Resistor_SMD:R_2512_6332Metric"
+    },
+    {
+      "ref": "J2",
+      "value": "ESP32 DevKit row A",
+      "footprint": "Zat_Shield:ESP32_DevKit_1x15_Socket"
+    },
+    {
+      "ref": "J3",
+      "value": "ESP32 DevKit row B",
+      "footprint": "Zat_Shield:ESP32_DevKit_1x15_Socket"
+    },
+    {
+      "ref": "JP1",
+      "value": "OPEN for USB programming",
+      "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"
+    },
+    {
+      "ref": "U2",
+      "value": "INA219 total rail 0x40",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-8"
+    },
+    {
+      "ref": "R5",
+      "value": "4.7k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R6",
+      "value": "4.7k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "U3",
+      "value": "TPS259470ARPW 4.0A bank eFuse",
+      "footprint": "Package_DFN_QFN:Texas_RPU0010A_VQFN-HR-10_2x2mm_P0.5mm"
+    },
+    {
+      "ref": "C3",
+      "value": "4.7nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "R7",
+      "value": "825R 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C4",
+      "value": "2.2nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "R8",
+      "value": "374k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R9",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R10",
+      "value": "10k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C5",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C6",
+      "value": "47uF 10V",
+      "footprint": "Capacitor_SMD:C_1210_3225Metric"
+    },
+    {
+      "ref": "R11",
+      "value": "10mR 1W 1%",
+      "footprint": "Resistor_SMD:R_2512_6332Metric"
+    },
+    {
+      "ref": "U4",
+      "value": "INA219 bank A 0x41",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-8"
+    },
+    {
+      "ref": "C7",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "U5",
+      "value": "TPS259470ARPW 4.0A bank eFuse",
+      "footprint": "Package_DFN_QFN:Texas_RPU0010A_VQFN-HR-10_2x2mm_P0.5mm"
+    },
+    {
+      "ref": "C8",
+      "value": "4.7nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "R12",
+      "value": "825R 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C9",
+      "value": "2.2nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "R13",
+      "value": "374k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R14",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R15",
+      "value": "10k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C10",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C11",
+      "value": "47uF 10V",
+      "footprint": "Capacitor_SMD:C_1210_3225Metric"
+    },
+    {
+      "ref": "R16",
+      "value": "10mR 1W 1%",
+      "footprint": "Resistor_SMD:R_2512_6332Metric"
+    },
+    {
+      "ref": "U6",
+      "value": "INA219 bank B 0x42",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-8"
+    },
+    {
+      "ref": "C12",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "R17",
+      "value": "4.7k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "U7",
+      "value": "ULN2803A, ports 1-8",
+      "footprint": "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm"
+    },
+    {
+      "ref": "U8",
+      "value": "ULN2803A, ports 9-10",
+      "footprint": "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm"
+    },
+    {
+      "ref": "U9",
+      "value": "TPS25810 5V 1.5A source, port 1",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J4",
+      "value": "USB-C OUT 1, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K1",
+      "value": "G6K-2F-Y DC5, port 1",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R18",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R19",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C13",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C14",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C15",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U10",
+      "value": "TPS25810 5V 1.5A source, port 2",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J5",
+      "value": "USB-C OUT 2, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K2",
+      "value": "G6K-2F-Y DC5, port 2",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R20",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R21",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C16",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C17",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C18",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U11",
+      "value": "TPS25810 5V 1.5A source, port 3",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J6",
+      "value": "USB-C OUT 3, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K3",
+      "value": "G6K-2F-Y DC5, port 3",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R22",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R23",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C19",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C20",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C21",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U12",
+      "value": "TPS25810 5V 1.5A source, port 4",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J7",
+      "value": "USB-C OUT 4, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K4",
+      "value": "G6K-2F-Y DC5, port 4",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R24",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R25",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C22",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C23",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C24",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U13",
+      "value": "TPS25810 5V 1.5A source, port 5",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J8",
+      "value": "USB-C OUT 5, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K5",
+      "value": "G6K-2F-Y DC5, port 5",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R26",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R27",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C25",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C26",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C27",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U14",
+      "value": "TPS25810 5V 1.5A source, port 6",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J9",
+      "value": "USB-C OUT 6, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K6",
+      "value": "G6K-2F-Y DC5, port 6",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R28",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R29",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C28",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C29",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C30",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U15",
+      "value": "TPS25810 5V 1.5A source, port 7",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J10",
+      "value": "USB-C OUT 7, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K7",
+      "value": "G6K-2F-Y DC5, port 7",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R30",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R31",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C31",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C32",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C33",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U16",
+      "value": "TPS25810 5V 1.5A source, port 8",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J11",
+      "value": "USB-C OUT 8, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K8",
+      "value": "G6K-2F-Y DC5, port 8",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R32",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R33",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C34",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C35",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C36",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U17",
+      "value": "TPS25810 5V 1.5A source, port 9",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J12",
+      "value": "USB-C OUT 9, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K9",
+      "value": "G6K-2F-Y DC5, port 9",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R34",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R35",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C37",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C38",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C39",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    },
+    {
+      "ref": "U18",
+      "value": "TPS25810 5V 1.5A source, port 10",
+      "footprint": "Package_DFN_QFN:Texas_RVC0020A_WQFN-20-1EP_3x4mm_P0.5mm_EP1.6x2.6mm"
+    },
+    {
+      "ref": "J13",
+      "value": "USB-C OUT 10, 5V-only",
+      "footprint": "Power_Hub:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
+    },
+    {
+      "ref": "K10",
+      "value": "G6K-2F-Y DC5, port 10",
+      "footprint": "Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y"
+    },
+    {
+      "ref": "R36",
+      "value": "100k 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "R37",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric"
+    },
+    {
+      "ref": "C40",
+      "value": "150uF 6.3V low ESR",
+      "footprint": "Capacitor_SMD:CP_Elec_6.3x5.8"
+    },
+    {
+      "ref": "C41",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric"
+    },
+    {
+      "ref": "C42",
+      "value": "10uF 10V",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric"
+    }
+  ],
+  "nets": [
+    {
+      "name": "GND",
+      "pins": [
+        {
+          "ref": "R14",
+          "pin": "2"
+        },
+        {
+          "ref": "U18",
+          "pin": "12"
+        },
+        {
+          "ref": "J12",
+          "pin": "A12"
+        },
+        {
+          "ref": "U9",
+          "pin": "8"
+        },
+        {
+          "ref": "U2",
+          "pin": "3"
+        },
+        {
+          "ref": "U8",
+          "pin": "9"
+        },
+        {
+          "ref": "J7",
+          "pin": "B12"
+        },
+        {
+          "ref": "R9",
+          "pin": "2"
+        },
+        {
+          "ref": "C20",
+          "pin": "2"
+        },
+        {
+          "ref": "U16",
+          "pin": "8"
+        },
+        {
+          "ref": "J12",
+          "pin": "B1"
+        },
+        {
+          "ref": "C40",
+          "pin": "2"
+        },
+        {
+          "ref": "J7",
+          "pin": "SH"
+        },
+        {
+          "ref": "R19",
+          "pin": "2"
+        },
+        {
+          "ref": "U13",
+          "pin": "21"
+        },
+        {
+          "ref": "C21",
+          "pin": "2"
+        },
+        {
+          "ref": "J8",
+          "pin": "A1"
+        },
+        {
+          "ref": "C41",
+          "pin": "2"
+        },
+        {
+          "ref": "C10",
+          "pin": "2"
+        },
+        {
+          "ref": "C13",
+          "pin": "2"
+        },
+        {
+          "ref": "R33",
+          "pin": "2"
+        },
+        {
+          "ref": "U9",
+          "pin": "12"
+        },
+        {
+          "ref": "U2",
+          "pin": "7"
+        },
+        {
+          "ref": "J10",
+          "pin": "A12"
+        },
+        {
+          "ref": "C5",
+          "pin": "2"
+        },
+        {
+          "ref": "U16",
+          "pin": "12"
+        },
+        {
+          "ref": "C42",
+          "pin": "2"
+        },
+        {
+          "ref": "C11",
+          "pin": "2"
+        },
+        {
+          "ref": "C14",
+          "pin": "2"
+        },
+        {
+          "ref": "U14",
+          "pin": "8"
+        },
+        {
+          "ref": "J10",
+          "pin": "B1"
+        },
+        {
+          "ref": "C34",
+          "pin": "2"
+        },
+        {
+          "ref": "J5",
+          "pin": "B12"
+        },
+        {
+          "ref": "U11",
+          "pin": "21"
+        },
+        {
+          "ref": "J3",
+          "pin": "2"
+        },
+        {
+          "ref": "C6",
+          "pin": "2"
+        },
+        {
+          "ref": "J5",
+          "pin": "SH"
+        },
+        {
+          "ref": "PS1",
+          "pin": "4"
+        },
+        {
+          "ref": "U2",
+          "pin": "8"
+        },
+        {
+          "ref": "C15",
+          "pin": "2"
+        },
+        {
+          "ref": "J6",
+          "pin": "A1"
+        },
+        {
+          "ref": "C35",
+          "pin": "2"
+        },
+        {
+          "ref": "J12",
+          "pin": "B12"
+        },
+        {
+          "ref": "PS1",
+          "pin": "5"
+        },
+        {
+          "ref": "U18",
+          "pin": "21"
+        },
+        {
+          "ref": "J12",
+          "pin": "SH"
+        },
+        {
+          "ref": "R29",
+          "pin": "2"
+        },
+        {
+          "ref": "U14",
+          "pin": "12"
+        },
+        {
+          "ref": "C36",
+          "pin": "2"
+        },
+        {
+          "ref": "J13",
+          "pin": "A1"
+        },
+        {
+          "ref": "J8",
+          "pin": "A12"
+        },
+        {
+          "ref": "U6",
+          "pin": "3"
+        },
+        {
+          "ref": "U12",
+          "pin": "8"
+        },
+        {
+          "ref": "J8",
+          "pin": "B1"
+        },
+        {
+          "ref": "C28",
+          "pin": "2"
+        },
+        {
+          "ref": "U4",
+          "pin": "3"
+        },
+        {
+          "ref": "J10",
+          "pin": "B12"
+        },
+        {
+          "ref": "U9",
+          "pin": "21"
+        },
+        {
+          "ref": "C29",
+          "pin": "2"
+        },
+        {
+          "ref": "R25",
+          "pin": "2"
+        },
+        {
+          "ref": "J10",
+          "pin": "SH"
+        },
+        {
+          "ref": "J4",
+          "pin": "A1"
+        },
+        {
+          "ref": "U16",
+          "pin": "21"
+        },
+        {
+          "ref": "U6",
+          "pin": "7"
+        },
+        {
+          "ref": "J6",
+          "pin": "A12"
+        },
+        {
+          "ref": "U12",
+          "pin": "12"
+        },
+        {
+          "ref": "C30",
+          "pin": "2"
+        },
+        {
+          "ref": "J11",
+          "pin": "A1"
+        },
+        {
+          "ref": "U10",
+          "pin": "8"
+        },
+        {
+          "ref": "J6",
+          "pin": "B1"
+        },
+        {
+          "ref": "C22",
+          "pin": "2"
+        },
+        {
+          "ref": "J13",
+          "pin": "A12"
+        },
+        {
+          "ref": "U4",
+          "pin": "8"
+        },
+        {
+          "ref": "C12",
+          "pin": "2"
+        },
+        {
+          "ref": "C23",
+          "pin": "2"
+        },
+        {
+          "ref": "U17",
+          "pin": "8"
+        },
+        {
+          "ref": "J13",
+          "pin": "B1"
+        },
+        {
+          "ref": "J8",
+          "pin": "B12"
+        },
+        {
+          "ref": "U14",
+          "pin": "21"
+        },
+        {
+          "ref": "R21",
+          "pin": "2"
+        },
+        {
+          "ref": "C7",
+          "pin": "2"
+        },
+        {
+          "ref": "J8",
+          "pin": "SH"
+        },
+        {
+          "ref": "U10",
+          "pin": "12"
+        },
+        {
+          "ref": "C24",
+          "pin": "2"
+        },
+        {
+          "ref": "J9",
+          "pin": "A1"
+        },
+        {
+          "ref": "J4",
+          "pin": "A12"
+        },
+        {
+          "ref": "C16",
+          "pin": "2"
+        },
+        {
+          "ref": "R35",
+          "pin": "2"
+        },
+        {
+          "ref": "U17",
+          "pin": "12"
+        },
+        {
+          "ref": "U7",
+          "pin": "9"
+        },
+        {
+          "ref": "J4",
+          "pin": "B1"
+        },
+        {
+          "ref": "J11",
+          "pin": "A12"
+        },
+        {
+          "ref": "J6",
+          "pin": "B12"
+        },
+        {
+          "ref": "C17",
+          "pin": "2"
+        },
+        {
+          "ref": "U15",
+          "pin": "8"
+        },
+        {
+          "ref": "J11",
+          "pin": "B1"
+        },
+        {
+          "ref": "C37",
+          "pin": "2"
+        },
+        {
+          "ref": "J6",
+          "pin": "SH"
+        },
+        {
+          "ref": "U12",
+          "pin": "21"
+        },
+        {
+          "ref": "J13",
+          "pin": "B12"
+        },
+        {
+          "ref": "C18",
+          "pin": "2"
+        },
+        {
+          "ref": "J7",
+          "pin": "A1"
+        },
+        {
+          "ref": "C38",
+          "pin": "2"
+        },
+        {
+          "ref": "R31",
+          "pin": "2"
+        },
+        {
+          "ref": "J13",
+          "pin": "SH"
+        },
+        {
+          "ref": "J9",
+          "pin": "A12"
+        },
+        {
+          "ref": "U5",
+          "pin": "8"
+        },
+        {
+          "ref": "U15",
+          "pin": "12"
+        },
+        {
+          "ref": "C39",
+          "pin": "2"
+        },
+        {
+          "ref": "U3",
+          "pin": "8"
+        },
+        {
+          "ref": "U13",
+          "pin": "8"
+        },
+        {
+          "ref": "J9",
+          "pin": "B1"
+        },
+        {
+          "ref": "C31",
+          "pin": "2"
+        },
+        {
+          "ref": "U10",
+          "pin": "21"
+        },
+        {
+          "ref": "J4",
+          "pin": "B12"
+        },
+        {
+          "ref": "J5",
+          "pin": "A1"
+        },
+        {
+          "ref": "C32",
+          "pin": "2"
+        },
+        {
+          "ref": "J4",
+          "pin": "SH"
+        },
+        {
+          "ref": "J11",
+          "pin": "B12"
+        },
+        {
+          "ref": "J2",
+          "pin": "2"
+        },
+        {
+          "ref": "U17",
+          "pin": "21"
+        },
+        {
+          "ref": "C8",
+          "pin": "2"
+        },
+        {
+          "ref": "R27",
+          "pin": "2"
+        },
+        {
+          "ref": "J11",
+          "pin": "SH"
+        },
+        {
+          "ref": "C3",
+          "pin": "2"
+        },
+        {
+          "ref": "U13",
+          "pin": "12"
+        },
+        {
+          "ref": "C33",
+          "pin": "2"
+        },
+        {
+          "ref": "J12",
+          "pin": "A1"
+        },
+        {
+          "ref": "J7",
+          "pin": "A12"
+        },
+        {
+          "ref": "J7",
+          "pin": "B1"
+        },
+        {
+          "ref": "R12",
+          "pin": "2"
+        },
+        {
+          "ref": "U11",
+          "pin": "8"
+        },
+        {
+          "ref": "C25",
+          "pin": "2"
+        },
+        {
+          "ref": "R7",
+          "pin": "2"
+        },
+        {
+          "ref": "J9",
+          "pin": "B12"
+        },
+        {
+          "ref": "C9",
+          "pin": "2"
+        },
+        {
+          "ref": "C26",
+          "pin": "2"
+        },
+        {
+          "ref": "U18",
+          "pin": "8"
+        },
+        {
+          "ref": "C4",
+          "pin": "2"
+        },
+        {
+          "ref": "R23",
+          "pin": "2"
+        },
+        {
+          "ref": "J9",
+          "pin": "SH"
+        },
+        {
+          "ref": "U15",
+          "pin": "21"
+        },
+        {
+          "ref": "J5",
+          "pin": "A12"
+        },
+        {
+          "ref": "U11",
+          "pin": "12"
+        },
+        {
+          "ref": "C27",
+          "pin": "2"
+        },
+        {
+          "ref": "J10",
+          "pin": "A1"
+        },
+        {
+          "ref": "J5",
+          "pin": "B1"
+        },
+        {
+          "ref": "C19",
+          "pin": "2"
+        },
+        {
+          "ref": "R37",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "VIN_GND",
+      "pins": [
+        {
+          "ref": "J1",
+          "pin": "SH"
+        },
+        {
+          "ref": "C1",
+          "pin": "2"
+        },
+        {
+          "ref": "J1",
+          "pin": "A12"
+        },
+        {
+          "ref": "R1",
+          "pin": "2"
+        },
+        {
+          "ref": "C2",
+          "pin": "2"
+        },
+        {
+          "ref": "J1",
+          "pin": "B12"
+        },
+        {
+          "ref": "J1",
+          "pin": "B1"
+        },
+        {
+          "ref": "PS1",
+          "pin": "3"
+        },
+        {
+          "ref": "U1",
+          "pin": "11"
+        },
+        {
+          "ref": "J1",
+          "pin": "A1"
+        }
+      ]
+    },
+    {
+      "name": "PD_VBUS_20V",
+      "pins": [
+        {
+          "ref": "J1",
+          "pin": "A9"
+        },
+        {
+          "ref": "C1",
+          "pin": "1"
+        },
+        {
+          "ref": "J1",
+          "pin": "B4"
+        },
+        {
+          "ref": "J1",
+          "pin": "B9"
+        },
+        {
+          "ref": "D1",
+          "pin": "1"
+        },
+        {
+          "ref": "U1",
+          "pin": "1"
+        },
+        {
+          "ref": "R3",
+          "pin": "1"
+        },
+        {
+          "ref": "Q1",
+          "pin": "2"
+        },
+        {
+          "ref": "J1",
+          "pin": "A4"
+        }
+      ]
+    },
+    {
+      "name": "PD_VBUS_SW",
+      "pins": [
+        {
+          "ref": "PS1",
+          "pin": "1"
+        },
+        {
+          "ref": "C2",
+          "pin": "1"
+        },
+        {
+          "ref": "PS1",
+          "pin": "2"
+        },
+        {
+          "ref": "Q1",
+          "pin": "3"
+        }
+      ]
+    },
+    {
+      "name": "5V_MODULE",
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "1"
+        },
+        {
+          "ref": "PS1",
+          "pin": "8"
+        },
+        {
+          "ref": "R4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_SYS",
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "2"
+        },
+        {
+          "ref": "U5",
+          "pin": "1"
+        },
+        {
+          "ref": "PS1",
+          "pin": "7"
+        },
+        {
+          "ref": "K7",
+          "pin": "A1"
+        },
+        {
+          "ref": "K3",
+          "pin": "A1"
+        },
+        {
+          "ref": "U8",
+          "pin": "10"
+        },
+        {
+          "ref": "C10",
+          "pin": "1"
+        },
+        {
+          "ref": "R4",
+          "pin": "2"
+        },
+        {
+          "ref": "U3",
+          "pin": "1"
+        },
+        {
+          "ref": "K10",
+          "pin": "A1"
+        },
+        {
+          "ref": "U7",
+          "pin": "10"
+        },
+        {
+          "ref": "C5",
+          "pin": "1"
+        },
+        {
+          "ref": "K6",
+          "pin": "A1"
+        },
+        {
+          "ref": "K2",
+          "pin": "A1"
+        },
+        {
+          "ref": "U5",
+          "pin": "5"
+        },
+        {
+          "ref": "U3",
+          "pin": "5"
+        },
+        {
+          "ref": "K9",
+          "pin": "A1"
+        },
+        {
+          "ref": "K5",
+          "pin": "A1"
+        },
+        {
+          "ref": "R13",
+          "pin": "1"
+        },
+        {
+          "ref": "K1",
+          "pin": "A1"
+        },
+        {
+          "ref": "R8",
+          "pin": "1"
+        },
+        {
+          "ref": "JP1",
+          "pin": "1"
+        },
+        {
+          "ref": "K8",
+          "pin": "A1"
+        },
+        {
+          "ref": "K4",
+          "pin": "A1"
+        }
+      ]
+    },
+    {
+      "name": "5V_BANK_A_RAW",
+      "pins": [
+        {
+          "ref": "U3",
+          "pin": "6"
+        },
+        {
+          "ref": "C6",
+          "pin": "1"
+        },
+        {
+          "ref": "R11",
+          "pin": "1"
+        },
+        {
+          "ref": "U4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_BANK_A",
+      "pins": [
+        {
+          "ref": "U10",
+          "pin": "2"
+        },
+        {
+          "ref": "C20",
+          "pin": "1"
+        },
+        {
+          "ref": "C16",
+          "pin": "1"
+        },
+        {
+          "ref": "U10",
+          "pin": "3"
+        },
+        {
+          "ref": "U4",
+          "pin": "2"
+        },
+        {
+          "ref": "U10",
+          "pin": "4"
+        },
+        {
+          "ref": "U13",
+          "pin": "2"
+        },
+        {
+          "ref": "C17",
+          "pin": "1"
+        },
+        {
+          "ref": "C25",
+          "pin": "1"
+        },
+        {
+          "ref": "C13",
+          "pin": "1"
+        },
+        {
+          "ref": "U13",
+          "pin": "3"
+        },
+        {
+          "ref": "U9",
+          "pin": "2"
+        },
+        {
+          "ref": "U13",
+          "pin": "4"
+        },
+        {
+          "ref": "U9",
+          "pin": "3"
+        },
+        {
+          "ref": "C26",
+          "pin": "1"
+        },
+        {
+          "ref": "C14",
+          "pin": "1"
+        },
+        {
+          "ref": "C22",
+          "pin": "1"
+        },
+        {
+          "ref": "U12",
+          "pin": "2"
+        },
+        {
+          "ref": "U9",
+          "pin": "4"
+        },
+        {
+          "ref": "U12",
+          "pin": "3"
+        },
+        {
+          "ref": "C23",
+          "pin": "1"
+        },
+        {
+          "ref": "U12",
+          "pin": "4"
+        },
+        {
+          "ref": "C19",
+          "pin": "1"
+        },
+        {
+          "ref": "U11",
+          "pin": "2"
+        },
+        {
+          "ref": "U11",
+          "pin": "3"
+        },
+        {
+          "ref": "R11",
+          "pin": "2"
+        },
+        {
+          "ref": "U11",
+          "pin": "4"
+        }
+      ]
+    },
+    {
+      "name": "5V_BANK_B_RAW",
+      "pins": [
+        {
+          "ref": "C11",
+          "pin": "1"
+        },
+        {
+          "ref": "U5",
+          "pin": "6"
+        },
+        {
+          "ref": "R16",
+          "pin": "1"
+        },
+        {
+          "ref": "U6",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "5V_BANK_B",
+      "pins": [
+        {
+          "ref": "U14",
+          "pin": "2"
+        },
+        {
+          "ref": "U6",
+          "pin": "2"
+        },
+        {
+          "ref": "C40",
+          "pin": "1"
+        },
+        {
+          "ref": "C28",
+          "pin": "1"
+        },
+        {
+          "ref": "U18",
+          "pin": "3"
+        },
+        {
+          "ref": "U14",
+          "pin": "3"
+        },
+        {
+          "ref": "U18",
+          "pin": "4"
+        },
+        {
+          "ref": "U14",
+          "pin": "4"
+        },
+        {
+          "ref": "U17",
+          "pin": "2"
+        },
+        {
+          "ref": "C41",
+          "pin": "1"
+        },
+        {
+          "ref": "C29",
+          "pin": "1"
+        },
+        {
+          "ref": "C37",
+          "pin": "1"
+        },
+        {
+          "ref": "U17",
+          "pin": "3"
+        },
+        {
+          "ref": "U17",
+          "pin": "4"
+        },
+        {
+          "ref": "U16",
+          "pin": "2"
+        },
+        {
+          "ref": "C38",
+          "pin": "1"
+        },
+        {
+          "ref": "C34",
+          "pin": "1"
+        },
+        {
+          "ref": "U16",
+          "pin": "3"
+        },
+        {
+          "ref": "U16",
+          "pin": "4"
+        },
+        {
+          "ref": "C35",
+          "pin": "1"
+        },
+        {
+          "ref": "C31",
+          "pin": "1"
+        },
+        {
+          "ref": "U15",
+          "pin": "2"
+        },
+        {
+          "ref": "R16",
+          "pin": "2"
+        },
+        {
+          "ref": "U15",
+          "pin": "3"
+        },
+        {
+          "ref": "C32",
+          "pin": "1"
+        },
+        {
+          "ref": "U15",
+          "pin": "4"
+        },
+        {
+          "ref": "U18",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "3V3",
+      "pins": [
+        {
+          "ref": "U16",
+          "pin": "7"
+        },
+        {
+          "ref": "U12",
+          "pin": "7"
+        },
+        {
+          "ref": "U15",
+          "pin": "5"
+        },
+        {
+          "ref": "U11",
+          "pin": "5"
+        },
+        {
+          "ref": "R15",
+          "pin": "1"
+        },
+        {
+          "ref": "U15",
+          "pin": "6"
+        },
+        {
+          "ref": "U11",
+          "pin": "6"
+        },
+        {
+          "ref": "U6",
+          "pin": "4"
+        },
+        {
+          "ref": "R10",
+          "pin": "1"
+        },
+        {
+          "ref": "U15",
+          "pin": "7"
+        },
+        {
+          "ref": "U11",
+          "pin": "7"
+        },
+        {
+          "ref": "U18",
+          "pin": "5"
+        },
+        {
+          "ref": "U14",
+          "pin": "5"
+        },
+        {
+          "ref": "U10",
+          "pin": "5"
+        },
+        {
+          "ref": "U4",
+          "pin": "4"
+        },
+        {
+          "ref": "U18",
+          "pin": "6"
+        },
+        {
+          "ref": "U14",
+          "pin": "6"
+        },
+        {
+          "ref": "U10",
+          "pin": "6"
+        },
+        {
+          "ref": "J2",
+          "pin": "1"
+        },
+        {
+          "ref": "U18",
+          "pin": "7"
+        },
+        {
+          "ref": "U14",
+          "pin": "7"
+        },
+        {
+          "ref": "U10",
+          "pin": "7"
+        },
+        {
+          "ref": "U17",
+          "pin": "5"
+        },
+        {
+          "ref": "U13",
+          "pin": "5"
+        },
+        {
+          "ref": "U2",
+          "pin": "4"
+        },
+        {
+          "ref": "R5",
+          "pin": "1"
+        },
+        {
+          "ref": "U6",
+          "pin": "8"
+        },
+        {
+          "ref": "U17",
+          "pin": "6"
+        },
+        {
+          "ref": "U13",
+          "pin": "6"
+        },
+        {
+          "ref": "U9",
+          "pin": "5"
+        },
+        {
+          "ref": "U4",
+          "pin": "7"
+        },
+        {
+          "ref": "C12",
+          "pin": "1"
+        },
+        {
+          "ref": "U17",
+          "pin": "7"
+        },
+        {
+          "ref": "U13",
+          "pin": "7"
+        },
+        {
+          "ref": "U9",
+          "pin": "6"
+        },
+        {
+          "ref": "U16",
+          "pin": "5"
+        },
+        {
+          "ref": "U12",
+          "pin": "5"
+        },
+        {
+          "ref": "U9",
+          "pin": "7"
+        },
+        {
+          "ref": "C7",
+          "pin": "1"
+        },
+        {
+          "ref": "U16",
+          "pin": "6"
+        },
+        {
+          "ref": "R6",
+          "pin": "1"
+        },
+        {
+          "ref": "R17",
+          "pin": "1"
+        },
+        {
+          "ref": "U12",
+          "pin": "6"
+        }
+      ]
+    },
+    {
+      "name": "I2C_SDA",
+      "pins": [
+        {
+          "ref": "U2",
+          "pin": "6"
+        },
+        {
+          "ref": "U4",
+          "pin": "6"
+        },
+        {
+          "ref": "J2",
+          "pin": "11"
+        },
+        {
+          "ref": "R5",
+          "pin": "2"
+        },
+        {
+          "ref": "U6",
+          "pin": "6"
+        }
+      ]
+    },
+    {
+      "name": "I2C_SCL",
+      "pins": [
+        {
+          "ref": "R6",
+          "pin": "2"
+        },
+        {
+          "ref": "U6",
+          "pin": "5"
+        },
+        {
+          "ref": "U2",
+          "pin": "5"
+        },
+        {
+          "ref": "J2",
+          "pin": "14"
+        },
+        {
+          "ref": "U4",
+          "pin": "5"
+        }
+      ]
+    },
+    {
+      "name": "PORT_FAULT_L",
+      "pins": [
+        {
+          "ref": "R17",
+          "pin": "2"
+        },
+        {
+          "ref": "J3",
+          "pin": "3"
+        },
+        {
+          "ref": "U16",
+          "pin": "1"
+        },
+        {
+          "ref": "U9",
+          "pin": "1"
+        },
+        {
+          "ref": "U17",
+          "pin": "1"
+        },
+        {
+          "ref": "U13",
+          "pin": "1"
+        },
+        {
+          "ref": "U18",
+          "pin": "1"
+        },
+        {
+          "ref": "U14",
+          "pin": "1"
+        },
+        {
+          "ref": "U10",
+          "pin": "1"
+        },
+        {
+          "ref": "U15",
+          "pin": "1"
+        },
+        {
+          "ref": "U11",
+          "pin": "1"
+        },
+        {
+          "ref": "U12",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "BANK_A_FAULT_L",
+      "pins": [
+        {
+          "ref": "U3",
+          "pin": "4"
+        },
+        {
+          "ref": "J3",
+          "pin": "12"
+        },
+        {
+          "ref": "R10",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "BANK_B_FAULT_L",
+      "pins": [
+        {
+          "ref": "U5",
+          "pin": "4"
+        },
+        {
+          "ref": "R15",
+          "pin": "2"
+        },
+        {
+          "ref": "J3",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "DEVKIT_VIN",
+      "pins": [
+        {
+          "ref": "J3",
+          "pin": "1"
+        },
+        {
+          "ref": "JP1",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "PD_CC1",
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "4"
+        },
+        {
+          "ref": "J1",
+          "pin": "A5"
+        }
+      ]
+    },
+    {
+      "name": "PD_CC2",
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "5"
+        },
+        {
+          "ref": "J1",
+          "pin": "B5"
+        }
+      ]
+    },
+    {
+      "name": "PD_GATE_DRIVER",
+      "pins": [
+        {
+          "ref": "U1",
+          "pin": "10"
+        },
+        {
+          "ref": "R2",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PD_ISET",
+      "pins": [
+        {
+          "ref": "R1",
+          "pin": "1"
+        },
+        {
+          "ref": "U1",
+          "pin": "9"
+        }
+      ]
+    },
+    {
+      "name": "PD_GATE",
+      "pins": [
+        {
+          "ref": "R2",
+          "pin": "2"
+        },
+        {
+          "ref": "R3",
+          "pin": "2"
+        },
+        {
+          "ref": "Q1",
+          "pin": "1"
+        },
+        {
+          "ref": "D1",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "GPIO16_PORT_1",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "1"
+        },
+        {
+          "ref": "R19",
+          "pin": "1"
+        },
+        {
+          "ref": "J2",
+          "pin": "6"
+        }
+      ]
+    },
+    {
+      "name": "GPIO17_PORT_2",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "2"
+        },
+        {
+          "ref": "J2",
+          "pin": "7"
+        },
+        {
+          "ref": "R21",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "GPIO18_PORT_3",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "3"
+        },
+        {
+          "ref": "J2",
+          "pin": "9"
+        },
+        {
+          "ref": "R23",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "GPIO19_PORT_4",
+      "pins": [
+        {
+          "ref": "R25",
+          "pin": "1"
+        },
+        {
+          "ref": "U7",
+          "pin": "4"
+        },
+        {
+          "ref": "J2",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "GPIO23_PORT_5",
+      "pins": [
+        {
+          "ref": "R27",
+          "pin": "1"
+        },
+        {
+          "ref": "J2",
+          "pin": "15"
+        },
+        {
+          "ref": "U7",
+          "pin": "5"
+        }
+      ]
+    },
+    {
+      "name": "GPIO27_PORT_8",
+      "pins": [
+        {
+          "ref": "J3",
+          "pin": "6"
+        },
+        {
+          "ref": "U7",
+          "pin": "8"
+        },
+        {
+          "ref": "R33",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "GPIO26_PORT_7",
+      "pins": [
+        {
+          "ref": "J3",
+          "pin": "7"
+        },
+        {
+          "ref": "R31",
+          "pin": "1"
+        },
+        {
+          "ref": "U7",
+          "pin": "7"
+        }
+      ]
+    },
+    {
+      "name": "GPIO25_PORT_6",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "6"
+        },
+        {
+          "ref": "R29",
+          "pin": "1"
+        },
+        {
+          "ref": "J3",
+          "pin": "8"
+        }
+      ]
+    },
+    {
+      "name": "GPIO33_PORT_10",
+      "pins": [
+        {
+          "ref": "R37",
+          "pin": "1"
+        },
+        {
+          "ref": "U8",
+          "pin": "2"
+        },
+        {
+          "ref": "J3",
+          "pin": "9"
+        }
+      ]
+    },
+    {
+      "name": "GPIO32_PORT_9",
+      "pins": [
+        {
+          "ref": "J3",
+          "pin": "10"
+        },
+        {
+          "ref": "R35",
+          "pin": "1"
+        },
+        {
+          "ref": "U8",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "BANK_A_OVLO",
+      "pins": [
+        {
+          "ref": "R9",
+          "pin": "1"
+        },
+        {
+          "ref": "R8",
+          "pin": "2"
+        },
+        {
+          "ref": "U3",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "BANK_A_DVDT",
+      "pins": [
+        {
+          "ref": "C3",
+          "pin": "1"
+        },
+        {
+          "ref": "U3",
+          "pin": "7"
+        }
+      ]
+    },
+    {
+      "name": "BANK_A_ILM",
+      "pins": [
+        {
+          "ref": "U3",
+          "pin": "9"
+        },
+        {
+          "ref": "R7",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "BANK_A_ITIMER",
+      "pins": [
+        {
+          "ref": "U3",
+          "pin": "10"
+        },
+        {
+          "ref": "C4",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "BANK_B_OVLO",
+      "pins": [
+        {
+          "ref": "R14",
+          "pin": "1"
+        },
+        {
+          "ref": "R13",
+          "pin": "2"
+        },
+        {
+          "ref": "U5",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "BANK_B_DVDT",
+      "pins": [
+        {
+          "ref": "C8",
+          "pin": "1"
+        },
+        {
+          "ref": "U5",
+          "pin": "7"
+        }
+      ]
+    },
+    {
+      "name": "BANK_B_ILM",
+      "pins": [
+        {
+          "ref": "U5",
+          "pin": "9"
+        },
+        {
+          "ref": "R12",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "BANK_B_ITIMER",
+      "pins": [
+        {
+          "ref": "U5",
+          "pin": "10"
+        },
+        {
+          "ref": "C9",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_1",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "18"
+        },
+        {
+          "ref": "K1",
+          "pin": "A2"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_2",
+      "pins": [
+        {
+          "ref": "K2",
+          "pin": "A2"
+        },
+        {
+          "ref": "U7",
+          "pin": "17"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_3",
+      "pins": [
+        {
+          "ref": "K3",
+          "pin": "A2"
+        },
+        {
+          "ref": "U7",
+          "pin": "16"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_4",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "15"
+        },
+        {
+          "ref": "K4",
+          "pin": "A2"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_5",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "14"
+        },
+        {
+          "ref": "K5",
+          "pin": "A2"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_6",
+      "pins": [
+        {
+          "ref": "K6",
+          "pin": "A2"
+        },
+        {
+          "ref": "U7",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_7",
+      "pins": [
+        {
+          "ref": "U7",
+          "pin": "12"
+        },
+        {
+          "ref": "K7",
+          "pin": "A2"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_8",
+      "pins": [
+        {
+          "ref": "K8",
+          "pin": "A2"
+        },
+        {
+          "ref": "U7",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_9",
+      "pins": [
+        {
+          "ref": "K9",
+          "pin": "A2"
+        },
+        {
+          "ref": "U8",
+          "pin": "18"
+        }
+      ]
+    },
+    {
+      "name": "COIL_PORT_10",
+      "pins": [
+        {
+          "ref": "K10",
+          "pin": "A2"
+        },
+        {
+          "ref": "U8",
+          "pin": "17"
+        }
+      ]
+    },
+    {
+      "name": "PORT_1_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "U9",
+          "pin": "11"
+        },
+        {
+          "ref": "K1",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "PORT_1_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "K1",
+          "pin": "24"
+        },
+        {
+          "ref": "U9",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "PORT_1_REF_RTN",
+      "pins": [
+        {
+          "ref": "U9",
+          "pin": "9"
+        },
+        {
+          "ref": "R18",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_1_REF",
+      "pins": [
+        {
+          "ref": "R18",
+          "pin": "2"
+        },
+        {
+          "ref": "U9",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB1_VBUS",
+      "pins": [
+        {
+          "ref": "U9",
+          "pin": "15"
+        },
+        {
+          "ref": "J4",
+          "pin": "A4"
+        },
+        {
+          "ref": "J4",
+          "pin": "A9"
+        },
+        {
+          "ref": "J4",
+          "pin": "B4"
+        },
+        {
+          "ref": "J4",
+          "pin": "B9"
+        },
+        {
+          "ref": "U9",
+          "pin": "14"
+        },
+        {
+          "ref": "C15",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "USB1_CC1",
+      "pins": [
+        {
+          "ref": "K1",
+          "pin": "11"
+        },
+        {
+          "ref": "J4",
+          "pin": "A5"
+        }
+      ]
+    },
+    {
+      "name": "USB1_CC2",
+      "pins": [
+        {
+          "ref": "K1",
+          "pin": "21"
+        },
+        {
+          "ref": "J4",
+          "pin": "B5"
+        }
+      ]
+    },
+    {
+      "name": "PORT_2_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "U10",
+          "pin": "11"
+        },
+        {
+          "ref": "K2",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "PORT_2_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "U10",
+          "pin": "13"
+        },
+        {
+          "ref": "K2",
+          "pin": "24"
+        }
+      ]
+    },
+    {
+      "name": "PORT_2_REF_RTN",
+      "pins": [
+        {
+          "ref": "U10",
+          "pin": "9"
+        },
+        {
+          "ref": "R20",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_2_REF",
+      "pins": [
+        {
+          "ref": "R20",
+          "pin": "2"
+        },
+        {
+          "ref": "U10",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB2_VBUS",
+      "pins": [
+        {
+          "ref": "J5",
+          "pin": "B4"
+        },
+        {
+          "ref": "J5",
+          "pin": "B9"
+        },
+        {
+          "ref": "U10",
+          "pin": "15"
+        },
+        {
+          "ref": "J5",
+          "pin": "A4"
+        },
+        {
+          "ref": "J5",
+          "pin": "A9"
+        },
+        {
+          "ref": "C18",
+          "pin": "1"
+        },
+        {
+          "ref": "U10",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "USB2_CC1",
+      "pins": [
+        {
+          "ref": "J5",
+          "pin": "A5"
+        },
+        {
+          "ref": "K2",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB2_CC2",
+      "pins": [
+        {
+          "ref": "J5",
+          "pin": "B5"
+        },
+        {
+          "ref": "K2",
+          "pin": "21"
+        }
+      ]
+    },
+    {
+      "name": "PORT_3_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "U11",
+          "pin": "11"
+        },
+        {
+          "ref": "K3",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "PORT_3_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "U11",
+          "pin": "13"
+        },
+        {
+          "ref": "K3",
+          "pin": "24"
+        }
+      ]
+    },
+    {
+      "name": "PORT_3_REF_RTN",
+      "pins": [
+        {
+          "ref": "R22",
+          "pin": "1"
+        },
+        {
+          "ref": "U11",
+          "pin": "9"
+        }
+      ]
+    },
+    {
+      "name": "PORT_3_REF",
+      "pins": [
+        {
+          "ref": "R22",
+          "pin": "2"
+        },
+        {
+          "ref": "U11",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB3_VBUS",
+      "pins": [
+        {
+          "ref": "U11",
+          "pin": "14"
+        },
+        {
+          "ref": "U11",
+          "pin": "15"
+        },
+        {
+          "ref": "J6",
+          "pin": "A4"
+        },
+        {
+          "ref": "J6",
+          "pin": "A9"
+        },
+        {
+          "ref": "J6",
+          "pin": "B4"
+        },
+        {
+          "ref": "J6",
+          "pin": "B9"
+        },
+        {
+          "ref": "C21",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "USB3_CC1",
+      "pins": [
+        {
+          "ref": "J6",
+          "pin": "A5"
+        },
+        {
+          "ref": "K3",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB3_CC2",
+      "pins": [
+        {
+          "ref": "J6",
+          "pin": "B5"
+        },
+        {
+          "ref": "K3",
+          "pin": "21"
+        }
+      ]
+    },
+    {
+      "name": "PORT_4_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "K4",
+          "pin": "14"
+        },
+        {
+          "ref": "U12",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "PORT_4_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "K4",
+          "pin": "24"
+        },
+        {
+          "ref": "U12",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "PORT_4_REF_RTN",
+      "pins": [
+        {
+          "ref": "U12",
+          "pin": "9"
+        },
+        {
+          "ref": "R24",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_4_REF",
+      "pins": [
+        {
+          "ref": "R24",
+          "pin": "2"
+        },
+        {
+          "ref": "U12",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB4_VBUS",
+      "pins": [
+        {
+          "ref": "J7",
+          "pin": "B9"
+        },
+        {
+          "ref": "U12",
+          "pin": "14"
+        },
+        {
+          "ref": "C24",
+          "pin": "1"
+        },
+        {
+          "ref": "U12",
+          "pin": "15"
+        },
+        {
+          "ref": "J7",
+          "pin": "A4"
+        },
+        {
+          "ref": "J7",
+          "pin": "A9"
+        },
+        {
+          "ref": "J7",
+          "pin": "B4"
+        }
+      ]
+    },
+    {
+      "name": "USB4_CC1",
+      "pins": [
+        {
+          "ref": "J7",
+          "pin": "A5"
+        },
+        {
+          "ref": "K4",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB4_CC2",
+      "pins": [
+        {
+          "ref": "J7",
+          "pin": "B5"
+        },
+        {
+          "ref": "K4",
+          "pin": "21"
+        }
+      ]
+    },
+    {
+      "name": "PORT_5_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "K5",
+          "pin": "14"
+        },
+        {
+          "ref": "U13",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "PORT_5_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "K5",
+          "pin": "24"
+        },
+        {
+          "ref": "U13",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "PORT_5_REF_RTN",
+      "pins": [
+        {
+          "ref": "U13",
+          "pin": "9"
+        },
+        {
+          "ref": "R26",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_5_REF",
+      "pins": [
+        {
+          "ref": "U13",
+          "pin": "10"
+        },
+        {
+          "ref": "R26",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "USB5_VBUS",
+      "pins": [
+        {
+          "ref": "U13",
+          "pin": "14"
+        },
+        {
+          "ref": "J8",
+          "pin": "B4"
+        },
+        {
+          "ref": "J8",
+          "pin": "B9"
+        },
+        {
+          "ref": "U13",
+          "pin": "15"
+        },
+        {
+          "ref": "C27",
+          "pin": "1"
+        },
+        {
+          "ref": "J8",
+          "pin": "A9"
+        },
+        {
+          "ref": "J8",
+          "pin": "A4"
+        }
+      ]
+    },
+    {
+      "name": "USB5_CC1",
+      "pins": [
+        {
+          "ref": "K5",
+          "pin": "11"
+        },
+        {
+          "ref": "J8",
+          "pin": "A5"
+        }
+      ]
+    },
+    {
+      "name": "USB5_CC2",
+      "pins": [
+        {
+          "ref": "K5",
+          "pin": "21"
+        },
+        {
+          "ref": "J8",
+          "pin": "B5"
+        }
+      ]
+    },
+    {
+      "name": "PORT_6_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "U14",
+          "pin": "11"
+        },
+        {
+          "ref": "K6",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "PORT_6_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "K6",
+          "pin": "24"
+        },
+        {
+          "ref": "U14",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "PORT_6_REF_RTN",
+      "pins": [
+        {
+          "ref": "U14",
+          "pin": "9"
+        },
+        {
+          "ref": "R28",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_6_REF",
+      "pins": [
+        {
+          "ref": "U14",
+          "pin": "10"
+        },
+        {
+          "ref": "R28",
+          "pin": "2"
+        }
+      ]
+    },
+    {
+      "name": "USB6_VBUS",
+      "pins": [
+        {
+          "ref": "U14",
+          "pin": "15"
+        },
+        {
+          "ref": "J9",
+          "pin": "A4"
+        },
+        {
+          "ref": "J9",
+          "pin": "A9"
+        },
+        {
+          "ref": "J9",
+          "pin": "B4"
+        },
+        {
+          "ref": "J9",
+          "pin": "B9"
+        },
+        {
+          "ref": "C30",
+          "pin": "1"
+        },
+        {
+          "ref": "U14",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "USB6_CC1",
+      "pins": [
+        {
+          "ref": "K6",
+          "pin": "11"
+        },
+        {
+          "ref": "J9",
+          "pin": "A5"
+        }
+      ]
+    },
+    {
+      "name": "USB6_CC2",
+      "pins": [
+        {
+          "ref": "K6",
+          "pin": "21"
+        },
+        {
+          "ref": "J9",
+          "pin": "B5"
+        }
+      ]
+    },
+    {
+      "name": "PORT_7_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "K7",
+          "pin": "14"
+        },
+        {
+          "ref": "U15",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "PORT_7_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "U15",
+          "pin": "13"
+        },
+        {
+          "ref": "K7",
+          "pin": "24"
+        }
+      ]
+    },
+    {
+      "name": "PORT_7_REF_RTN",
+      "pins": [
+        {
+          "ref": "R30",
+          "pin": "1"
+        },
+        {
+          "ref": "U15",
+          "pin": "9"
+        }
+      ]
+    },
+    {
+      "name": "PORT_7_REF",
+      "pins": [
+        {
+          "ref": "R30",
+          "pin": "2"
+        },
+        {
+          "ref": "U15",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB7_VBUS",
+      "pins": [
+        {
+          "ref": "U15",
+          "pin": "15"
+        },
+        {
+          "ref": "C33",
+          "pin": "1"
+        },
+        {
+          "ref": "J10",
+          "pin": "A9"
+        },
+        {
+          "ref": "J10",
+          "pin": "A4"
+        },
+        {
+          "ref": "J10",
+          "pin": "B4"
+        },
+        {
+          "ref": "J10",
+          "pin": "B9"
+        },
+        {
+          "ref": "U15",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "USB7_CC1",
+      "pins": [
+        {
+          "ref": "J10",
+          "pin": "A5"
+        },
+        {
+          "ref": "K7",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB7_CC2",
+      "pins": [
+        {
+          "ref": "J10",
+          "pin": "B5"
+        },
+        {
+          "ref": "K7",
+          "pin": "21"
+        }
+      ]
+    },
+    {
+      "name": "PORT_8_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "U16",
+          "pin": "11"
+        },
+        {
+          "ref": "K8",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "PORT_8_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "U16",
+          "pin": "13"
+        },
+        {
+          "ref": "K8",
+          "pin": "24"
+        }
+      ]
+    },
+    {
+      "name": "PORT_8_REF_RTN",
+      "pins": [
+        {
+          "ref": "R32",
+          "pin": "1"
+        },
+        {
+          "ref": "U16",
+          "pin": "9"
+        }
+      ]
+    },
+    {
+      "name": "PORT_8_REF",
+      "pins": [
+        {
+          "ref": "R32",
+          "pin": "2"
+        },
+        {
+          "ref": "U16",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB8_VBUS",
+      "pins": [
+        {
+          "ref": "U16",
+          "pin": "14"
+        },
+        {
+          "ref": "U16",
+          "pin": "15"
+        },
+        {
+          "ref": "J11",
+          "pin": "A4"
+        },
+        {
+          "ref": "C36",
+          "pin": "1"
+        },
+        {
+          "ref": "J11",
+          "pin": "A9"
+        },
+        {
+          "ref": "J11",
+          "pin": "B4"
+        },
+        {
+          "ref": "J11",
+          "pin": "B9"
+        }
+      ]
+    },
+    {
+      "name": "USB8_CC1",
+      "pins": [
+        {
+          "ref": "J11",
+          "pin": "A5"
+        },
+        {
+          "ref": "K8",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB8_CC2",
+      "pins": [
+        {
+          "ref": "J11",
+          "pin": "B5"
+        },
+        {
+          "ref": "K8",
+          "pin": "21"
+        }
+      ]
+    },
+    {
+      "name": "PORT_9_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "U17",
+          "pin": "11"
+        },
+        {
+          "ref": "K9",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "PORT_9_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "K9",
+          "pin": "24"
+        },
+        {
+          "ref": "U17",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "PORT_9_REF_RTN",
+      "pins": [
+        {
+          "ref": "U17",
+          "pin": "9"
+        },
+        {
+          "ref": "R34",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_9_REF",
+      "pins": [
+        {
+          "ref": "R34",
+          "pin": "2"
+        },
+        {
+          "ref": "U17",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB9_VBUS",
+      "pins": [
+        {
+          "ref": "J12",
+          "pin": "B9"
+        },
+        {
+          "ref": "U17",
+          "pin": "15"
+        },
+        {
+          "ref": "J12",
+          "pin": "A4"
+        },
+        {
+          "ref": "J12",
+          "pin": "A9"
+        },
+        {
+          "ref": "C39",
+          "pin": "1"
+        },
+        {
+          "ref": "U17",
+          "pin": "14"
+        },
+        {
+          "ref": "J12",
+          "pin": "B4"
+        }
+      ]
+    },
+    {
+      "name": "USB9_CC1",
+      "pins": [
+        {
+          "ref": "J12",
+          "pin": "A5"
+        },
+        {
+          "ref": "K9",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB9_CC2",
+      "pins": [
+        {
+          "ref": "J12",
+          "pin": "B5"
+        },
+        {
+          "ref": "K9",
+          "pin": "21"
+        }
+      ]
+    },
+    {
+      "name": "PORT_10_CC1_SOURCE",
+      "pins": [
+        {
+          "ref": "K10",
+          "pin": "14"
+        },
+        {
+          "ref": "U18",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "PORT_10_CC2_SOURCE",
+      "pins": [
+        {
+          "ref": "K10",
+          "pin": "24"
+        },
+        {
+          "ref": "U18",
+          "pin": "13"
+        }
+      ]
+    },
+    {
+      "name": "PORT_10_REF_RTN",
+      "pins": [
+        {
+          "ref": "U18",
+          "pin": "9"
+        },
+        {
+          "ref": "R36",
+          "pin": "1"
+        }
+      ]
+    },
+    {
+      "name": "PORT_10_REF",
+      "pins": [
+        {
+          "ref": "R36",
+          "pin": "2"
+        },
+        {
+          "ref": "U18",
+          "pin": "10"
+        }
+      ]
+    },
+    {
+      "name": "USB10_VBUS",
+      "pins": [
+        {
+          "ref": "U18",
+          "pin": "15"
+        },
+        {
+          "ref": "J13",
+          "pin": "A4"
+        },
+        {
+          "ref": "J13",
+          "pin": "A9"
+        },
+        {
+          "ref": "J13",
+          "pin": "B4"
+        },
+        {
+          "ref": "J13",
+          "pin": "B9"
+        },
+        {
+          "ref": "C42",
+          "pin": "1"
+        },
+        {
+          "ref": "U18",
+          "pin": "14"
+        }
+      ]
+    },
+    {
+      "name": "USB10_CC1",
+      "pins": [
+        {
+          "ref": "J13",
+          "pin": "A5"
+        },
+        {
+          "ref": "K10",
+          "pin": "11"
+        }
+      ]
+    },
+    {
+      "name": "USB10_CC2",
+      "pins": [
+        {
+          "ref": "J13",
+          "pin": "B5"
+        },
+        {
+          "ref": "K10",
+          "pin": "21"
+        }
+      ]
+    }
+  ]
+}

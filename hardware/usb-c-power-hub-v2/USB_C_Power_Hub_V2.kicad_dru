@@ -1,0 +1,7 @@
+(version 1)
+(rule "JLCPCB plated hole to track clearance"
+  (constraint hole_clearance (min 0.28mm))
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && B.Type == 'Track'"))
+(rule "JLCPCB via hole to track clearance"
+  (constraint hole_clearance (min 0.2mm))
+  (condition "A.Type == 'Via' && B.Type == 'Track'"))
