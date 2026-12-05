@@ -6,10 +6,12 @@ Home Assistant stores these dashboards as UI-managed configuration. Their card Y
 
 | Dashboard / view | URL | What it contains | Where to change it |
 | --- | --- | --- | --- |
-| Kitchen Tablet / Controls | `/kitchen-tablet/ambient` | Kitchen tablet controls and room/device sections | Edit the **Kitchen Tablet** dashboard in Home Assistant. |
-| מזג האוויר / Ambient | `/kitchen-weather/ambient` | Kitchen screensaver weather, post-office chip, and parcel chips with detail popups | Edit the **מזג האוויר** dashboard's `ambient` view. Its main card is a `custom:mod-card` containing `custom:button-card` JavaScript and styles. |
+| Kitchen Tablet / Controls | `/kitchen-tablet/ambient` | Kitchen tablet controls, dimming, a screensaver return button, and room/device sections | Edit the **Kitchen Tablet** dashboard in Home Assistant. |
+| מזג האוויר / Ambient | `/kitchen-weather/ambient` | Kitchen screensaver weather with current feels-like temperature, active family calendar reminders, post-office chip, and parcel chips with detail popups | Edit the **מזג האוויר** dashboard's `ambient` view. Its main card is a `custom:mod-card` containing `custom:button-card` JavaScript and styles. |
 
 The screensaver's chip counts, popup matching, and parcel details live together in that custom card. Keep the in-transit list/count excluding packages classified as pickup ready (`נשלח מסרון הגעה ליחידה`), and keep pickup-ready packages in the pickup popup with their tracking number, pickup code, status, update text, and date. Match pickup codes from `input_text.kitchen_tablet_pickup_codes` by tracking number; do not hardcode codes in the dashboard.
+
+The weather card reads the active event from the existing `calendar.family` entity. It shows event details only while the event is active and its description includes `#kitchenreminders`.
 
 The [Kiosk Satellite setup](kiosk-satellite/README.md#weather-screensaver-and-parcel-tables) owns the idle view and background tap. Keep the card's `data-kitchen-parcel-open`, `data-kitchen-post-office-open`, and `.parcel-popup-content` selectors in sync with the kiosk script so that chips and table controls receive taps. The popup's **סגירה** button only hides the popup; the weather card must not have a card-wide `tap_action` that navigates to controls, because that action also fires for taps on child controls. Background navigation belongs to the card's dedicated listener, which must return when the event path is inside the open popup.
 
