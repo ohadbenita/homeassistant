@@ -284,6 +284,29 @@ automation:
           volume: 0.4
           message: I just sent Yulanda to clean the guest bathroom
 
+  - alias: Kitchen tablet - clean pantry
+    id: kitchen_tablet_clean_pantry
+    trigger: []
+    condition:
+      - condition: state
+        entity_id: input_boolean.away_mode
+        state: 'off'
+    action:
+      - action: vacuum.send_command
+        target:
+          entity_id: vacuum.yulanda
+        data:
+          command: app_segment_clean
+          params:
+            - segments:
+                - 23
+              repeat: 2
+      - action: script.alexa_notification
+        data:
+          alexa_device: media_player.kitchen_echo
+          volume: 0.4
+          message: I just sent Yulanda to clean the pantry
+
   - alias: Kitchen tablet - Lock screensaver in Away mode
     id: kitchen_tablet_lock_screensaver_in_away_mode
     mode: restart
