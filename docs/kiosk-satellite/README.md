@@ -42,18 +42,22 @@ Dim saver is active. A background tap hides the iframe and dismisses the saver;
 parcel and gallery controls continue to work in the weather view. If the kiosk
 starts on the weather route, the script waits for the weather frame to render,
 then switches the underlying Home Assistant route to controls without a full
-page reload. The controls dashboard's “Back to screensaver” tile toggles
-Kiosk Satellite's screensaver-active switch so it can show the already-loaded
-weather iframe without navigating away from the controls page.
+page reload. The script waits for the weather frame to render before showing
+it. When the screensaver becomes active, it restores the iframe's weather
+route with Home Assistant's in-page navigation event. A background pointer
+temporarily shields the controls page so the same touch cannot activate a
+control after dismissing the saver. The controls dashboard's “Back to
+screensaver” tile turns on Kiosk Satellite's screensaver-active switch without
+navigating away from the controls page.
 
 The latest Web Console check found 23 control tiles and both Home Assistant
-connections loaded. The weather header is hidden and its reserved top padding
-is zero in the WebView. The user still sees a white strip at the top; Kiosk
-Remote's live screenshot remained black, so its physical source is unresolved.
-The old return button navigated away and unloaded the preloaded controls; the
-live button now toggles the native screensaver switch. Device-side frame swaps
-after saver state changes are under 100 ms. Physical tap-to-screen timing is
-still being checked; see the [dashboard load measurements](./performance.md).
+connections loaded. After reloading the kiosk page, the weather header was
+hidden; removing its injected style and dispatching a route-change event
+reapplied the rule. A refreshed, full-size tablet capture now shows the weather
+view in portrait with album photos and date captions, and no visible Home
+Assistant header or white strip. This confirms the screen after reload; the
+physical album and transition gestures are still being checked. See the
+[dashboard load measurements](./performance.md).
 
 Kiosk Satellite applies adaptive brightness to the Dim level. Its separate
 screensaver brightness switch does not control Dim mode.
