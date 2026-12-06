@@ -69,3 +69,6 @@ The presence automation was enabled; at the time of inspection, presence was
 on, Away mode was off, and the separate screensaver-brightness switch was off.
 This verified the configuration and current occupied state, not the physical
 backlight level after the room becomes empty.
+
+See the [controls load measurements and preloading comparison](./performance.md)
+for the kitchen tablet's 1–2 second response target.
