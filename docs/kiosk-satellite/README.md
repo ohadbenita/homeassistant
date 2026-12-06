@@ -50,8 +50,10 @@ The latest Web Console check found 23 control tiles and both Home Assistant
 connections loaded. The weather header is hidden and its reserved top padding
 is zero in the WebView. The user still sees a white strip at the top; Kiosk
 Remote's live screenshot remained black, so its physical source is unresolved.
-The user also reports the first return to controls is quick but later cycles
-are significantly slower. See the [dashboard load measurements](./performance.md).
+The old return button navigated away and unloaded the preloaded controls; the
+live button now toggles the native screensaver switch. Device-side frame swaps
+after saver state changes are under 100 ms. Physical tap-to-screen timing is
+still being checked; see the [dashboard load measurements](./performance.md).
 
 Kiosk Satellite applies adaptive brightness to the Dim level. Its separate
 screensaver brightness switch does not control Dim mode.

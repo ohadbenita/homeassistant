@@ -41,7 +41,9 @@ cannot inspect. No current physical screenshot is available.
 | Current WebView state | 23 control tiles; both parent and weather iframe complete and Home Assistant-connected | Remote Web Console inspection only; not physical timing or visual proof. |
 | Weather → controls | 76 ms | Physical touchscreen trace before the return-button correction. At reveal, all 23 control tiles were present and Home Assistant was connected. |
 | Controls → weather, before correction | 46 ms to route change; page unload followed | Physical touchscreen trace showed the old button changing the parent route to `/kitchen-weather/ambient`; `beforeunload` and `pagehide` followed. This explains why later controls returns were slower. |
-| Post-correction repeat cycle | Not yet measured | User has tested; the remote console has no new post-correction trace, and exact timings are pending. |
+| Weather → controls, after correction | 21 ms | Real tablet Web Console: Home Assistant switch state changed to off, then the controls frame was painted within two animation frames. The 23 tiles and WebSocket stayed ready. This excludes the physical tap and HA action transport. |
+| Controls → weather, after correction | 88 ms | Real tablet Web Console: switch state changed to on, then the weather iframe was painted within two animation frames. The parent stayed on `/kitchen-tablet/ambient` and its WebSocket remained ready. This excludes the physical tap and HA action transport. |
+| Post-correction physical tap-to-screen timing | Not yet measured | A fresh recorder is armed. The physical tap events have not appeared in it yet; the device-side state-to-paint timings above are not a substitute. |
 | White top bar | Still visible | User report. Kiosk Remote's screenshot is black and cannot identify the source; a current physical photo is pending. |
 
 The earlier 800×1280 controls capture is saved at
@@ -54,6 +56,7 @@ Kiosk Satellite's Pause dashboard during screensaver option is enabled, but
 the selected Dim mode keeps the dashboard visible and does not apply that
 pause. No kiosk setting was changed in this investigation. The under-one-second
 target is not confirmed until repeated post-correction physical taps show both
-views usable within that time. The live capture refreshes every five seconds
-and cannot measure touch latency. The physical screen capture is currently
-black, so the white strip and full visual layout remain unverified.
+views usable within that time, including HA action transport. The live capture
+refreshes every five seconds and cannot measure touch latency. The physical
+screen capture is currently black, so the white strip and full visual layout
+remain unverified.
