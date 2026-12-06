@@ -36,8 +36,23 @@ See the [Kiosk Satellite remote API documentation][remote-api] for details.
 
 Kiosk Satellite's Home Assistant Dashboard screensaver captures the first tap
 when double-tap dismissal is off. **Dim** keeps the Home Assistant page
-touchable. The `browser.inject_js` setting in the snapshot listens for the
-Dim saver to start and shows `/kitchen-weather/ambient` in the same WebView.
+touchable. The live `browser.inject_js` keeps `/kitchen-tablet/ambient`
+mounted and puts `/kitchen-weather/ambient` in a fullscreen iframe while the
+Dim saver is active. A background tap hides the iframe and dismisses the saver;
+parcel and gallery controls continue to work in the weather view. If the kiosk
+starts on the weather route, the script waits for the weather frame to render,
+then switches the underlying Home Assistant route to controls without a full
+page reload. The controls dashboard's “Back to screensaver” tile toggles
+Kiosk Satellite's screensaver-active switch so it can show the already-loaded
+weather iframe without navigating away from the controls page.
+
+The latest Web Console check found 23 control tiles and both Home Assistant
+connections loaded. The weather header is hidden and its reserved top padding
+is zero in the WebView. The user still sees a white strip at the top; Kiosk
+Remote's live screenshot remained black, so its physical source is unresolved.
+The user also reports the first return to controls is quick but later cycles
+are significantly slower. See the [dashboard load measurements](./performance.md).
+
 Kiosk Satellite applies adaptive brightness to the Dim level. Its separate
 screensaver brightness switch does not control Dim mode.
 
@@ -48,10 +63,9 @@ its contents against a black background when the room is unoccupied. The
 tablet's backlight dims through Kiosk Satellite's native Dim saver after its
 idle timeout, independently of the presence automation.
 
-After restoring the snapshot, check **Web Browsing → Inject JavaScript on the
-HA dashboard** for the block beginning `// Kitchen weather on the live
-dashboard while the native Dim saver is active.` Reload the kiosk page after
-changing that field. The weather view's Home Assistant card still renders the
+The snapshot is a partial restore reference; check **Web Browsing → Inject
+JavaScript on the HA dashboard** after importing it. Reload the kiosk page
+after changing that field. The weather view's Home Assistant card renders the
 chips and tables. See the [dashboard map](../dashboards.md#kitchen-tablet).
 
 To verify, let the tablet idle and tap each parcel chip once. Its table should
@@ -70,5 +84,5 @@ on, Away mode was off, and the separate screensaver-brightness switch was off.
 This verified the configuration and current occupied state, not the physical
 backlight level after the room becomes empty.
 
-See the [controls load measurements and preloading comparison](./performance.md)
-for the kitchen tablet's 1–2 second response target.
+See the [dashboard load measurements](./performance.md) for the under-one-
+second target in both directions.
