@@ -28,11 +28,13 @@ released 700 ms after pointer up, with a 550 ms fallback if the pointer-up
 event is lost when the iframe hides.
 
 This handles the route mismatch seen after reload and keeps controls loaded
-behind the weather view. The latest refreshed, full-size Kiosk Remote capture
-shows the portrait weather screen and album dates with no visible header or
-white strip. The underlying WebView probe also reports the header at
-`display:none` and top padding at `0px`. This verifies the current weather
-screen visually, not the physical touch sequence.
+behind the weather view. The after-change, full-size Kiosk Remote capture made
+while the HA dimming helper was temporarily off shows the portrait weather
+screen and album dates with no visible header or white strip. The WebView probe
+also reports the header at `display:none` and top padding at `0px`. After
+restoring dimming, the live capture returned black, so the weather layout under
+the restored dimming state has no final visual confirmation. Neither capture
+confirms the physical touch sequence.
 
 ## Measurements on 2026-12-06
 
@@ -51,14 +53,18 @@ screen visually, not the physical touch sequence.
 | Photo and overlay interactions | Passed synthetically before the latest guard | Web Console pointer events opened fullscreen, showed the photo date, moved Next and Previous, and closed to weather. Single tap advanced and double tap moved to the previous photo. The added synthesized-click guard still needs a physical check. |
 | Controls tap shield release | Partially checked | Web Console pointer events engaged the shield; the latest probe still saw it engaged at 200 ms. The implementation releases it 700 ms after pointer up, so that timer and the physical tap-through behavior still need confirmation. |
 | Post-correction physical tap-to-screen timing | Not yet measured | A fresh recorder is armed. The physical tap events have not appeared in it yet; the device-side state-to-paint timings above are not a substitute. |
-| Weather screenshot after latest reload | Visually checked | Full-size device capture is saved at `backups/kitchen-tablet-weather-after-touch-guard-2026-12-07.jpg` (`backups/` is ignored by Git); the weather layout fills portrait, album photos and dates are visible, and no white strip appears. |
+| Weather screenshot after latest reload | Visually checked with helper temporarily off | Full-size device capture is saved at `backups/kitchen-tablet-weather-after-touch-guard-2026-12-07.jpg` (`backups/` is ignored by Git); the weather layout fills portrait, album photos and dates are visible, and no white strip appears. |
+| Capture after restoring dimming | Black | A fresh Kiosk Remote capture after the HA dimming helper returned to on showed a black screen; do not treat this as visual verification. |
 
 The earlier 800×1280 controls capture is saved at
 `backups/kitchen-tablet-controls-2026-12-06.jpg` (`backups/` is ignored by
 Git). It predates the route bootstrap update and is not visual verification of
-the current weather overlay. The kiosk app was not restarted. Only
-`browser.inject_js` changed; the Screensaver checkbox, Dim mode, 100% ceiling,
-adaptive brightness, and 60-second idle timeout were left alone.
+the current weather overlay. The kiosk app was not restarted. The Kiosk
+Screensaver checkbox was temporarily disabled to inspect the dashboard and
+then restored to enabled. Dim mode, 100% dim level, adaptive brightness, and
+the 60-second idle timeout were preserved. The HA dimming helper is back on;
+no Kiosk setting change was left in place. The restored-dimming capture is
+black, and physical touch behavior remains unverified.
 
 Kiosk Satellite's Pause dashboard during screensaver option is enabled, but
 the selected Dim mode keeps the dashboard visible and does not apply that
