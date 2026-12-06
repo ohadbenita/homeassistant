@@ -100,6 +100,7 @@ template:
 
       - name: "Adi iPhone Charging"
         unique_id: adi_iphone_charging
+        availability: "{{ has_value('sensor.adis_iphone_battery_state') }}"
         state: >
           {% set s = states('sensor.adis_iphone_battery_state') | lower %}
           {{ s in ['charging', 'full', 'wireless charging'] }}

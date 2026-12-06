@@ -24,7 +24,28 @@ template:
         device_class: humidity
         icon: mdi:water-percent
 
+  - triggers:
+      - trigger: state
+        entity_id: sensor.adi_bedside_action
+        to:
+          - single
+          - double
+          - hold
+    binary_sensor:
+      - name: "Adi recent bedside press"
+        unique_id: adi_recent_bedside_press
+        state: "{{ true }}"
+        auto_off: "00:10:00"
+
   - binary_sensor:
+      - name: "Adi awake at home"
+        unique_id: adi_awake_at_home
+        availability: >-
+          {{ has_value('person.adi_benita') and
+             (not is_state('person.adi_benita', 'home') or has_value('binary_sensor.adi_likely_awake')) }}
+        state: >-
+          {{ is_state('person.adi_benita', 'home') and is_state('binary_sensor.adi_likely_awake', 'on') }}
+
       - name: "Adi Room Occupancy"
         unique_id: adi_room_occupancy
         device_class: occupancy
@@ -33,6 +54,29 @@ template:
             is_state('binary_sensor.occupancy_sensor_3012_occupancy', 'on')
             or is_state('binary_sensor.occupancy_sensor_5775_occupancy', 'on')
           }}
+
+binary_sensor:
+  - platform: bayesian
+    name: Adi likely awake
+    unique_id: adi_likely_awake
+    prior: 0.55
+    probability_threshold: 0.75
+    # Starting estimates for time spent at home, to be calibrated against observed sleep.
+    observations:
+      - platform: template
+        value_template: "{{ 7 <= now().hour < 22 }}"
+        prob_given_true: 0.90
+        prob_given_false: 0.12
+      - platform: state
+        entity_id: binary_sensor.adi_iphone_charging
+        to_state: "on"
+        prob_given_true: 0.25
+        prob_given_false: 0.60
+      - platform: state
+        entity_id: binary_sensor.adi_recent_bedside_press
+        to_state: "on"
+        prob_given_true: 0.04
+        prob_given_false: 0.0005
 
 sensor:
   - platform: derivative
