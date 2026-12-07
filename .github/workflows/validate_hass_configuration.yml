@@ -154,6 +154,8 @@ jobs:
     name: Request live Home Assistant sync
     runs-on: ubuntu-26.04
     needs: validate
+    permissions:
+      contents: read
     if: >-
       github.ref == 'refs/heads/master' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
@@ -163,6 +165,12 @@ jobs:
       HA_TOKEN: ${{ secrets.HA_TOKEN }}
 
     steps:
+      - name: Checkout repository history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Check Home Assistant sync configuration
         id: sync_config
         run: |
