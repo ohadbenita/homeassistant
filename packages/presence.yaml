@@ -185,17 +185,25 @@ automation:
     trigger:
       - platform: state
         entity_id: sensor.people_at_home
-        from: '1'
         to: '0'
 
     condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.from_state.attributes.persons_home is defined
+             and trigger.from_state.attributes.persons_home | count > 0 }}
       - condition: state
         entity_id: input_boolean.turn_everything_off_started
         state: 'off'
 
     action:
       - variables:
-          last_person: "{{ trigger.from_state.attributes.persons_home | first }}"
+          last_person: >-
+            {{ expand(trigger.from_state.attributes.persons_home)
+               | sort(attribute='last_changed')
+               | map(attribute='entity_id')
+               | last }}
           echo_event_id: "{{ 'presence_home_check_' ~ context.id }}"
           lock_action: "{{ 'PRESENCE_LOCK_HOME_' ~ context.id }}"
           keep_unlocked_action: "{{ 'PRESENCE_KEEP_UNLOCKED_' ~ context.id }}"
