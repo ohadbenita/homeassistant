@@ -416,74 +416,35 @@ automation:
       - condition: template
         value_template: "{{ not wait.completed or wait.trigger.event.data.event_response_type != 'ResponseYes' }}"
 
-      - choose:
-          - conditions: "{{ last_person == 'person.ohad_benita' }}"
-            sequence:
-              - action: notify.mobile_app_ohadbenita
-                data:
-                  title: "Home is empty"
-                  message: "Should I lock the home?"
-                  data:
-                    actions:
-                      - action: "{{ lock_action }}"
-                        title: "Lock home"
-                      - action: "{{ keep_unlocked_action }}"
-                        title: "Keep unlocked"
-          - conditions: "{{ last_person == 'person.rinat_benita' }}"
-            sequence:
-              - action: notify.mobile_app_rinats_iphone
-                data:
-                  title: "Home is empty"
-                  message: "Should I lock the home?"
-                  data:
-                    actions:
-                      - action: "{{ lock_action }}"
-                        title: "Lock home"
-                      - action: "{{ keep_unlocked_action }}"
-                        title: "Keep unlocked"
-          - conditions: "{{ last_person == 'person.ella_benita' }}"
-            sequence:
-              - action: notify.mobile_app_ellas_iphone
-                data:
-                  title: "Home is empty"
-                  message: "Should I lock the home?"
-                  data:
-                    actions:
-                      - action: "{{ lock_action }}"
-                        title: "Lock home"
-                      - action: "{{ keep_unlocked_action }}"
-                        title: "Keep unlocked"
-          - conditions: "{{ last_person == 'person.roi_benita' }}"
-            sequence:
-              - action: notify.mobile_app_rois_iphone
-                data:
-                  title: "Home is empty"
-                  message: "Should I lock the home?"
-                  data:
-                    actions:
-                      - action: "{{ lock_action }}"
-                        title: "Lock home"
-                      - action: "{{ keep_unlocked_action }}"
-                        title: "Keep unlocked"
-          - conditions: "{{ last_person == 'person.adi_benita' }}"
-            sequence:
-              - action: notify.mobile_app_adis_iphone
-                data:
-                  title: "Home is empty"
-                  message: "Should I lock the home?"
-                  data:
-                    actions:
-                      - action: "{{ lock_action }}"
-                        title: "Lock home"
-                      - action: "{{ keep_unlocked_action }}"
-                        title: "Keep unlocked"
-        default:
+      - variables:
+          mobile_app_notification_action: >-
+            {{ {
+              'person.ohad_benita': 'notify.mobile_app_ohadbenita',
+              'person.rinat_benita': 'notify.mobile_app_rinats_iphone',
+              'person.ella_benita': 'notify.mobile_app_ellas_iphone',
+              'person.roi_benita': 'notify.mobile_app_rois_iphone',
+              'person.adi_benita': 'notify.mobile_app_adis_iphone'
+            }.get(last_person) }}
+
+      - if: "{{ mobile_app_notification_action is none }}"
+        then:
           - action: notify.send_message
             data:
               entity_id: notify.telegram_bot_659000495_155103022
               title: "Lock confirmation unavailable"
               message: "Could not find a Home Assistant notification target for the last person home; shutdown canceled."
           - stop: "No notification target for the last person home"
+
+      - action: "{{ mobile_app_notification_action }}"
+        data:
+          title: "Home is empty"
+          message: "Should I lock the home?"
+          data:
+            actions:
+              - action: "{{ lock_action }}"
+                title: "Lock home"
+              - action: "{{ keep_unlocked_action }}"
+                title: "Keep unlocked"
 
       - wait_for_trigger:
           - platform: event
