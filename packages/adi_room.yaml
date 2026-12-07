@@ -37,6 +37,24 @@ template:
         state: "{{ true }}"
         auto_off: "00:10:00"
 
+  - triggers:
+      - trigger: state
+        entity_id: binary_sensor.adi_iphone_charging
+        from: "on"
+        to: "off"
+      - trigger: state
+        entity_id: binary_sensor.adi_recent_bedside_press
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: template
+        value_template: "{{ 7 <= now().hour < 22 and is_state('person.adi_benita', 'home') }}"
+    sensor:
+      - name: "Adi last daytime activity"
+        unique_id: adi_last_daytime_activity
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+
   - binary_sensor:
       - name: "Adi awake at home"
         unique_id: adi_awake_at_home
@@ -64,7 +82,9 @@ binary_sensor:
     # Starting estimates for time spent at home, to be calibrated against observed sleep.
     observations:
       - platform: template
-        value_template: "{{ 7 <= now().hour < 22 }}"
+        value_template: >-
+          {% set activity = as_datetime(states('sensor.adi_last_daytime_activity'), none) %}
+          {{ activity is not none and today_at('07:00') <= activity <= now() < today_at('22:00') }}
         prob_given_true: 0.90
         prob_given_false: 0.12
       - platform: state
