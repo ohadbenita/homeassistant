@@ -46,7 +46,19 @@ template:
         entity_id: binary_sensor.adi_recent_bedside_press
         from: "off"
         to: "on"
+      - trigger: state
+        entity_id: sensor.adis_iphone_steps
+        to: null
+        id: steps
     conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.id != 'steps' or
+             (trigger.from_state is not none and trigger.to_state is not none and
+              is_number(trigger.from_state.state) and is_number(trigger.to_state.state) and
+              trigger.to_state.state | int > 0 and
+              (trigger.to_state.state | int > trigger.from_state.state | int or
+               as_local(trigger.from_state.last_changed).date() < now().date())) }}
       - condition: template
         value_template: "{{ 7 <= now().hour < 22 and is_state('person.adi_benita', 'home') }}"
     sensor:
