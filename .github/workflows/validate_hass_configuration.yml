@@ -166,6 +166,17 @@ jobs:
       - name: Check Home Assistant sync configuration
         id: sync_config
         run: |
+          base_sha="$(git rev-list -n 1 --grep='Home Assistant synced and reloaded all reloadable YAML configuration' HEAD)"
+          if [ -n "$base_sha" ] && ! git diff --name-only "$base_sha" "$GITHUB_SHA" | awk '
+            /\.md$/ { next }
+            { found = 1 }
+            END { exit !found }
+          '; then
+            echo "::notice::Only documentation changed since the last HA sync; skipping."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           if [ -z "$HA_URL" ] || [ -z "$HA_TOKEN" ]; then
             echo "::notice::HA sync secrets are not configured; skipping."
             echo "configured=false" >> "$GITHUB_OUTPUT"
