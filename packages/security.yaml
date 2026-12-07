@@ -363,6 +363,149 @@ automation:
                 The house has **NOT** been locked as no one has been detected in the house
               parse_mode: markdown
 
+  - alias: Ask whether anyone is home before turning everything off
+    id: presence_ask_if_anyone_home_before_turning_everything_off
+    mode: single
+    initial_state: true
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.people_at_home
+        below: 1
+
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none
+             and trigger.from_state.attributes.persons_home is defined
+             and trigger.from_state.attributes.persons_home | count > 0 }}
+      - condition: state
+        entity_id: input_boolean.turn_everything_off_started
+        state: 'off'
+
+    action:
+      - variables:
+          last_person: >-
+            {{ expand(trigger.from_state.attributes.persons_home)
+               | sort(attribute='last_changed')
+               | map(attribute='entity_id')
+               | last }}
+          echo_event_id: "{{ 'presence_home_check_' ~ context.id }}"
+          lock_action: "{{ 'PRESENCE_LOCK_HOME_' ~ context.id }}"
+          keep_unlocked_action: "{{ 'PRESENCE_KEEP_UNLOCKED_' ~ context.id }}"
+
+      - action: notify.send_message
+        data:
+          entity_id: notify.telegram_bot_659000495_155103022
+          title: "Home is empty"
+          message: "{{ state_attr(last_person, 'friendly_name') }} was the last person home. Asking the Kitchen Echo if anyone is still home."
+
+      - action: script.activate_alexa_actionable_notification
+        data:
+          text: 'Is there anyone home?'
+          event_id: "{{ echo_event_id }}"
+          alexa_device: 'media_player.kitchen_echo'
+
+      - wait_for_trigger:
+          - platform: event
+            event_type: alexa_actionable_notification
+            event_data:
+              event_id: "{{ echo_event_id }}"
+        timeout: '00:00:20'
+        continue_on_timeout: true
+
+      - condition: template
+        value_template: "{{ not wait.completed or wait.trigger.event.data.event_response_type != 'ResponseYes' }}"
+
+      - choose:
+          - conditions: "{{ last_person == 'person.ohad_benita' }}"
+            sequence:
+              - action: notify.mobile_app_ohadbenita
+                data:
+                  title: "Home is empty"
+                  message: "Should I lock the home?"
+                  data:
+                    actions:
+                      - action: "{{ lock_action }}"
+                        title: "Lock home"
+                      - action: "{{ keep_unlocked_action }}"
+                        title: "Keep unlocked"
+          - conditions: "{{ last_person == 'person.rinat_benita' }}"
+            sequence:
+              - action: notify.mobile_app_rinats_iphone
+                data:
+                  title: "Home is empty"
+                  message: "Should I lock the home?"
+                  data:
+                    actions:
+                      - action: "{{ lock_action }}"
+                        title: "Lock home"
+                      - action: "{{ keep_unlocked_action }}"
+                        title: "Keep unlocked"
+          - conditions: "{{ last_person == 'person.ella_benita' }}"
+            sequence:
+              - action: notify.mobile_app_ellas_iphone
+                data:
+                  title: "Home is empty"
+                  message: "Should I lock the home?"
+                  data:
+                    actions:
+                      - action: "{{ lock_action }}"
+                        title: "Lock home"
+                      - action: "{{ keep_unlocked_action }}"
+                        title: "Keep unlocked"
+          - conditions: "{{ last_person == 'person.roi_benita' }}"
+            sequence:
+              - action: notify.mobile_app_rois_iphone
+                data:
+                  title: "Home is empty"
+                  message: "Should I lock the home?"
+                  data:
+                    actions:
+                      - action: "{{ lock_action }}"
+                        title: "Lock home"
+                      - action: "{{ keep_unlocked_action }}"
+                        title: "Keep unlocked"
+          - conditions: "{{ last_person == 'person.adi_benita' }}"
+            sequence:
+              - action: notify.mobile_app_adis_iphone
+                data:
+                  title: "Home is empty"
+                  message: "Should I lock the home?"
+                  data:
+                    actions:
+                      - action: "{{ lock_action }}"
+                        title: "Lock home"
+                      - action: "{{ keep_unlocked_action }}"
+                        title: "Keep unlocked"
+        default:
+          - action: notify.send_message
+            data:
+              entity_id: notify.telegram_bot_659000495_155103022
+              title: "Lock confirmation unavailable"
+              message: "Could not find a Home Assistant notification target for the last person home; shutdown canceled."
+          - stop: "No notification target for the last person home"
+
+      - wait_for_trigger:
+          - platform: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ lock_action }}"
+          - platform: event
+            event_type: mobile_app_notification_action
+            event_data:
+              action: "{{ keep_unlocked_action }}"
+        timeout: '00:01:00'
+        continue_on_timeout: true
+
+      - if: "{{ not wait.completed or wait.trigger.event.data.action == lock_action }}"
+        then:
+          - condition: state
+            entity_id: sensor.people_at_home
+            state: '0'
+          - action: script.turn_on
+            target:
+              entity_id: script.turn_everything_off
+
   - alias: Alert when doors are open for 30 minutes
     id: security_doors_open_alert
     mode: single
