@@ -183,9 +183,9 @@ automation:
     mode: single
     initial_state: true
     trigger:
-      - platform: state
+      - platform: numeric_state
         entity_id: sensor.people_at_home
-        to: '0'
+        below: 1
 
     condition:
       - condition: template
