@@ -10,12 +10,22 @@ template:
       - name: School timetable display
         unique_id: school_timetable_display
         state: >-
-          {% set day = now().weekday() %}
           {% set hour = now().hour %}
+          {% set target = now() + timedelta(days=1 if 20 <= hour < 23 else 0) %}
           {% set school_days = [0, 1, 2, 3, 4, 6] %}
+          {# Vacation sensors describe today; their inclusive end dates cover the evening's tomorrow target. #}
+          {% set elementary_end = state_attr('binary_sensor.elementary_vacation', 'vacation_end_date') %}
+          {% set high_end = state_attr('binary_sensor.high_vacation', 'vacation_end_date') %}
+          {% set elementary_on_vacation =
+             is_state('binary_sensor.elementary_vacation', 'on')
+             and (elementary_end is none or as_datetime(elementary_end).date() >= target.date()) %}
+          {% set high_on_vacation =
+             is_state('binary_sensor.high_vacation', 'on')
+             and (high_end is none or as_datetime(high_end).date() >= target.date()) %}
           {{ is_state('input_boolean.school_timetable_override', 'on')
-             or (((day + 1) % 7 in school_days) and 20 <= hour < 23)
-             or (day in [0, 1, 2, 3, 4, 6] and 7 <= hour < 8) }}
+             or (target.weekday() in school_days
+                 and (20 <= hour < 23 or 7 <= hour < 8)
+                 and not (elementary_on_vacation and high_on_vacation)) }}
         attributes:
           display_target: >-
             {{ 'למחר' if 20 <= now().hour < 23 else 'להיום' }}
