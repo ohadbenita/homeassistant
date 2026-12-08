@@ -32,3 +32,41 @@ automation:
           entity_id: notify.telegram_bot_659000495_155103022
           message: "{{ message }}"
     mode: single
+
+  - id: israel_school_vacations_next_year_schedule_alert
+    alias: "Vacations: Alert when next school schedule is missing"
+    description: Notify when a new school year starts without complete official calendar data, and clear the alert when data becomes available.
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.next_school_year_schedule_missing
+        to: "on"
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: binary_sensor.next_school_year_schedule_missing
+        from: "on"
+        to: "off"
+    actions:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.next_school_year_schedule_missing
+                state: "on"
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: israel_school_schedule_missing
+                  title: Israel school vacation schedule is missing
+                  message: >-
+                    The next school year has started, but this integration has no complete
+                    official calendar source for it. Check the Ministry circulars and update
+                    the integration.
+          - conditions:
+              - condition: state
+                entity_id: binary_sensor.next_school_year_schedule_missing
+                state: "off"
+            sequence:
+              - action: persistent_notification.dismiss
+                data:
+                  notification_id: israel_school_schedule_missing
+    mode: single
