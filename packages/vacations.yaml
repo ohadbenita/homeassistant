@@ -38,17 +38,24 @@ automation:
     description: Notify when a new school year starts without complete official calendar data, and clear the alert when data becomes available.
     triggers:
       - trigger: state
+        id: schedule_missing
         entity_id: binary_sensor.next_school_year_schedule_missing
         to: "on"
       - trigger: homeassistant
+        id: home_assistant_start
         event: start
       - trigger: state
+        id: schedule_restored
         entity_id: binary_sensor.next_school_year_schedule_missing
         from: "on"
         to: "off"
     actions:
       - choose:
           - conditions:
+              - condition: trigger
+                id:
+                  - schedule_missing
+                  - home_assistant_start
               - condition: state
                 entity_id: binary_sensor.next_school_year_schedule_missing
                 state: "on"
@@ -62,6 +69,8 @@ automation:
                     official calendar source for it. Check the Ministry circulars and update
                     the integration.
           - conditions:
+              - condition: trigger
+                id: schedule_restored
               - condition: state
                 entity_id: binary_sensor.next_school_year_schedule_missing
                 state: "off"
