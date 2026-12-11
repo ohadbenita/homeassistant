@@ -69,11 +69,6 @@ automation:
 
     condition:
       - condition: state
-        entity_id: binary_sensor.kids_bathroom_fp1_presence
-        state: 'off'
-        for:
-          minutes: 10
-      - condition: state
         entity_id: switch.shellyplus2pm_fcb467a557a0_switch_1
         state: 'on'
 
