@@ -7,15 +7,21 @@ Home Assistant stores these dashboards as UI-managed configuration. Their card Y
 | Dashboard / view | URL | What it contains | Where to change it |
 | --- | --- | --- | --- |
 | Kitchen Tablet / Controls | `/kitchen-tablet/ambient` | Kitchen tablet controls, dimming, a screensaver return button, and room/device sections | Edit the **Kitchen Tablet** dashboard in Home Assistant. |
-| מזג האוויר / Ambient | `/kitchen-weather/ambient` | Kitchen screensaver weather with current feels-like temperature, active family calendar reminders, post-office chip, and parcel chips with detail popups | Edit the **מזג האוויר** dashboard's `ambient` view. Its main card is a `custom:mod-card` containing `custom:button-card` JavaScript and styles. |
+| מזג האוויר / Ambient | `/kitchen-weather/ambient` | Kitchen screensaver weather with current feels-like temperature, active family calendar reminders, and post-office, parcel, and כללית להבים chips with detail popups | Edit the **מזג האוויר** dashboard's `ambient` view. Its main card is a `custom:mod-card` containing `custom:button-card` JavaScript and styles. |
 
 The screensaver's chip counts, popup matching, and parcel details live together in that custom card. Keep the in-transit list/count excluding packages classified as pickup ready (`נשלח מסרון הגעה ליחידה`), and keep pickup-ready packages in the pickup popup with their tracking number, pickup code, status, update text, and date. Match pickup codes from `input_text.kitchen_tablet_pickup_codes` by tracking number; do not hardcode codes in the dashboard.
 
+Show parcel chips only when there is at least one parcel to pick up or in transit. Keep the post-office opens/closes chip visible even when there are no parcels. The כללית להבים area has extra room for easier tapping; its branch and pharmacy details and next-opening information come from existing Home Assistant entities.
+
 The weather card reads the active event from the existing `calendar.family` entity. It shows event details only while the event is active and its description includes `#kitchenreminders`.
+
+Keep the clinic display label as **כללית להבים**; do not hardcode its branch or pharmacy hours into the dashboard.
 
 The [Kiosk Satellite setup](kiosk-satellite/README.md#weather-screensaver-and-parcel-tables) owns the idle view and background tap. Keep the card's `data-kitchen-parcel-open`, `data-kitchen-post-office-open`, and `.parcel-popup-content` selectors in sync with the kiosk script so that chips and table controls receive taps. The popup's **סגירה** button only hides the popup; the weather card must not have a card-wide `tap_action` that navigates to controls, because that action also fires for taps on child controls. Background navigation belongs to the card's dedicated listener, which must return when the event path is inside the open popup.
 
 On 2026-11-28, a card-wide `tap_action: navigate` was found to be the cause of the close-button regression. The close button's event handler could not cancel the independent card navigation. Removing that card action and routing background taps through the dedicated listener fixed the issue. The listener postpones the native screensaver before navigating when it is active; with the screensaver inactive, it navigates directly to Kitchen Tablet controls.
+
+On 2026-12-11, physical Fire tablet taps on the chips produced trusted primary `pointerdown`/`pointerup` and `touchstart`/`touchend` events, but no `click`. The tablet handler now opens a chip popup on primary-touch `pointerup`, passing the chip to the existing popup renderer, and stops the trailing `touchend` from reaching other tap handlers. The popup close button also closes on touch release. Keep the desktop `click` path. Avoid opening or closing on `pointerdown`: the touch is still in progress and can fall through to background navigation. Synthetic tablet-WebView checks covered the parcel, post-office, clinic, and close actions; a physical tablet retest confirmed the parcel popup. Remote screenshots are read-only, so verify touch behavior on the tablet itself.
 
 The iOS Messages automation should POST its SMS text as JSON `{ "message": "..." }` to the Home Assistant webhook configured by `kitchen_tablet_receive_israel_post_pickup_sms` in the kitchen tablet package. Home Assistant extracts the tracking number and the Hebrew pickup letter plus four-digit code, and stores only those parsed values for the dashboard. The iPhone Shortcut configuration is device-local and is not in this repository.
 
