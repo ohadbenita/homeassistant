@@ -64,10 +64,17 @@ automation:
         for:
           minutes: 10
 
+      - platform: state
+        entity_id: binary_sensor.kids_bathroom_door_contact
+        to: 'off'
+
       - platform: homeassistant
         event: start
 
     condition:
+      - condition: state
+        entity_id: binary_sensor.kids_bathroom_door_contact
+        state: 'off'
       - condition: state
         entity_id: switch.shellyplus2pm_fcb467a557a0_switch_1
         state: 'on'
