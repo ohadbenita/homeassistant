@@ -67,7 +67,8 @@ template:
           'binary_sensor.living_room_left_window_02_contact',
           'binary_sensor.study_window_contact',
           'binary_sensor.roi_window_contact',
-          'binary_sensor.adi_window_contact'
+          'binary_sensor.adi_window_contact',
+          'binary_sensor.basement_window_01_contact'
         ] %}
         {% set ns = namespace(open=false, invalid=false) %}
         {% for window in windows %}
