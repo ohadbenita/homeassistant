@@ -56,21 +56,27 @@ automation:
 
   - alias: "Turn off kids bathroom lights when no motion is detected"
     id: kids_bathroom_turn_light_off_no_motion_detected
-    initial_state: false
+    initial_state: true
     trigger:
-      - platform: state
-        entity_id: binary_sensor.kids_bathroom_occupancy
-        to: 'off'
+      - platform: template
+        value_template: >-
+          {{ is_state('binary_sensor.kids_bathroom_fp1_presence', 'off')
+             and is_state('switch.shellyplus2pm_fcb467a557a0_switch_1', 'on') }}
         for:
-          minutes: 5
+          minutes: 10
 
       - platform: homeassistant
         event: start
 
     condition:
       - condition: state
-        entity_id: binary_sensor.kids_bathroom_occupancy
+        entity_id: binary_sensor.kids_bathroom_fp1_presence
         state: 'off'
+        for:
+          minutes: 10
+      - condition: state
+        entity_id: switch.shellyplus2pm_fcb467a557a0_switch_1
+        state: 'on'
 
     action:
       - action: homeassistant.turn_off
