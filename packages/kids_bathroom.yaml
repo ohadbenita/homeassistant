@@ -58,10 +58,9 @@ automation:
     id: kids_bathroom_turn_light_off_no_motion_detected
     initial_state: true
     trigger:
-      - platform: template
-        value_template: >-
-          {{ is_state('binary_sensor.kids_bathroom_fp1_presence', 'off')
-             and is_state('switch.shellyplus2pm_fcb467a557a0_switch_1', 'on') }}
+      - platform: state
+        entity_id: binary_sensor.kids_bathroom_fp1_presence
+        to: 'off'
         for:
           minutes: 10
 
