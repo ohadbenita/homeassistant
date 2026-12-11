@@ -6,7 +6,7 @@ Compact plug-in shield for the Zat P1 transmitter. The original standalone-modul
 
 - Two 1×15 female sockets accept a 30-pin ESP32 DevKit. J3/J4 pad 1 is at the USB end; pin numbers and ESP32 silkscreen names are printed on the shield underside.
 - J2 is a 1×7 female socket for the separately installed LR22 module. Its pin numbers and signal names are printed on the underside beside the row.
-- J1 is the 6P6C P1 RJ12 socket. The P1 pin order and electrical mapping match the V1 design.
+- J1 is the 6P6C P1 RJ12 socket. Its first contact row is 4.4 mm from the board's front edge, placing the connector mouth about 0.4 mm inboard and facing outward. Its six pads follow the P1 connector pin assignment shown in the table below.
 - P1 pin 1 powers the common `5V_SYS` rail, which feeds both DevKit VIN and LR22 VCC. The transmitter runs from the meter's P1 port; there is no separate USB power selection.
 - For firmware upload, unplug the RJ12 cable from the meter before connecting USB-C to the DevKit. Unplug USB before reconnecting the meter. USB and P1 share the same rail and must not be connected at the same time.
 
@@ -29,13 +29,15 @@ Compact plug-in shield for the Zat P1 transmitter. The original standalone-modul
 | 5 | Data | ESP32 GPIO16 / RX2; R2 1 kΩ pull-up to 3.3 V |
 | 6 | Power GND | GND |
 
+This assignment matches the pin numbers and signals in the [DSMR P1 Companion Standard v5.0.2, Table 5-1](https://www.netbeheernederland.nl/sites/default/files/2024-02/dsmr_5.0.2_p1_companion_standard.pdf#page=6). The RJ12 pad pattern follows the connector manufacturer's recommended PCB layout.
+
 The LR22 UART uses 3.3 V logic. Do not feed the UART pins with 5 V. The board has a LoRa bulkhead antenna opening in its case; connect J2's module SMA to the case bulkhead with the pigtail listed in `ACCESSORIES.csv`.
 
 ## Order files
 
 `fabrication/gerbers/` and `fabrication/drill/` contain the two-layer production plots. `BOM.csv` records the board components. Upload `fabrication/BOM_JLCPCB.csv` with `fabrication/CPL_JLCPCB.csv` for assembly. The CPL places J3/J4 at the center of each 1×15 socket row (X=45 mm); the KiCad footprint origin is pad 1, so these X positions intentionally differ from `positions.csv`. The DevKit, LR22, antennas and case pigtail are separate accessories. The female through-hole sockets may require JLCPCB THT/wave-solder assembly or hand soldering; check the selected PCBA process before ordering.
 
-On 2026-12-01 JLCPCB parsed the current Gerber as a 2-layer 75 × 61 mm board and saved a 5-board assembly draft. All 7 BOM part groups matched; the corrected CPL places both ESP32 socket rows at their pad centroids. The quote is **$58.09 total** (about **$11.62 per assembled board**) before shipping and tax, including the $4.00 bare-PCB subtotal. The quoted build time is 24 hours for the PCB plus 4–5 days for assembly. No order was placed; recheck stock, price and final DFM, especially the through-hole connectors, before ordering.
+On 2026-12-01 JLCPCB parsed the previous Gerber revision as a 2-layer 75 × 61 mm board and saved a 5-board assembly draft. All 7 BOM part groups matched; the corrected CPL places both ESP32 socket rows at their pad centroids. The quote was **$58.09 total** (about **$11.62 per assembled board**) before shipping and tax, including the $4.00 bare-PCB subtotal. The quoted build time was 24 hours for the PCB plus 4–5 days for assembly. This revision changes J1 placement, so those quote and assembly results do not validate the updated production files. Recheck stock, price, placement preview, and final DFM before ordering.
 
 ## Case
 
@@ -43,4 +45,4 @@ Editable source is [the shared V2 case model](../../zat-shield-case/Zat_Shield_V
 
 ## Validation and limits
 
-KiCad 10 ERC reports 0 violations; PCB DRC reports 0 violations and 0 unconnected items. The schematic-parity check reports only the 25 socket pads intentionally marked no-connect; these are unused ESP32 DevKit/LR22 pins, not unrouted PCB nets. P1 powers both the DevKit and LR22, so the assembled board's combined peak current still needs a meter test; the P1 standard's 250 mA rating and the LR22's transmit current do not prove this board has enough margin. STL lint confirms both case meshes are closed solids. Those checks do not establish that the specific DevKit, LR22, pigtail, connector nut, P1 supply current, RF link, or assembled case fits and works on hardware. Print and test one prototype before relying on it or ordering production quantity.
+KiCad 10.0.8 ERC reports 0 violations; PCB DRC reports 0 violations and 0 unconnected items. Schematic parity reports 25 intentionally unconnected pads, including J1 pin 4 and unused ESP32/LR22 pins. The P1 pad assignment is pin 1 = +5 V, 2 = Data Request, 3 = Data GND, 4 = no connect, 5 = Data, and 6 = Power GND. This is the correct connector pinout, but it does not make the circuit compliant with the DSMR P1 electrical requirements: the current design directly connects the P1 lines and supply to the transmitter and has no galvanic isolation. DSMR P1 v5.0.2 requires isolation from mains, including the +5 V line, and optocouplers on Data and Data Request. The combined DevKit/LR22 peak current also still needs to be measured against the meter's 250 mA continuous limit. These electrical items need resolution before a production release. KiCad checks and the case model do not prove physical connector fit or electrical operation; build and test a first article before ordering production quantity.

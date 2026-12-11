@@ -150,7 +150,7 @@ module board_preview() {
 
   if (tx) {
     color([0.07,0.08,0.08])
-      translate([board_x0+12.5-8.65,board_y0,board_z+board_t]) cube([12.2,15.2,14.5]);
+      translate([board_x0+12.5-8.65,board_y0+0.4,board_z+board_t]) cube([12.2,13.0,14.5]);
   }
 
   // Small parts shown as scale proxies to help judge the enclosure volume.
