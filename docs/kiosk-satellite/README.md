@@ -52,15 +52,18 @@ navigating away from the controls page.
 
 The overlay also hides on a noninteractive `pointerup`, while retaining its
 `click` fallback. The Fire tablet can complete a touch without synthesizing a
-click. Chip, post-office, and gallery interactions keep the weather frame open.
+click. Chip and post-office controls, plus the album, keep the weather frame
+open. The tap guard checks the album's rendered `hui-card` config as well as the
+`album-slideshow-card` element so touches delivered to its card wrapper remain
+interactive.
 
 The latest Web Console check found 23 control tiles and both Home Assistant
 connections loaded. After reloading the kiosk page, the weather header was
 hidden; removing its injected style and dispatching a route-change event
 reapplied the rule. A refreshed, full-size tablet capture now shows the weather
 view in portrait with album photos and date captions, and no visible Home
-Assistant header or white strip. This confirms the screen after reload; the
-physical album and transition gestures are still being checked. See the
+Assistant header or white strip. This confirms the screen after reload; a
+physical album retest for the wrapper-based tap guard is pending. See the
 [dashboard load measurements](./performance.md).
 
 Kiosk Satellite applies adaptive brightness to the Dim level. Its separate
