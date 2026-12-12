@@ -45,7 +45,7 @@ then switches the underlying Home Assistant route to controls without a full
 page reload. The script waits for the weather frame to render before showing
 it. When the screensaver becomes active, it restores the iframe's weather
 route with Home Assistant's in-page navigation event. A background pointer
-temporarily shields the controls page so the same touch cannot activate a
+shields the controls page for 700 ms so the same touch cannot activate a
 control after dismissing the saver. The controls dashboard's “Back to
 screensaver” tile turns on Kiosk Satellite's screensaver-active switch without
 navigating away from the controls page.
@@ -60,13 +60,30 @@ interactive. After a background touch, the iframe stays mounted until the
 browser dispatches its click or a 200 ms touch-only fallback expires; this keeps
 the dismissing press from activating a control beneath the overlay.
 
+### Physical touch regression checks
+
+After changing the weather card or `browser.inject_js`, check these paths on the
+physical tablet in its normal orientation. Remote screenshots do not send
+touches:
+
+- Empty weather background returns to the controls view without activating an
+  underlying control.
+- Parcel, post-office, and Clalit chips open their popups and leave the weather
+  view visible.
+- Taps inside a popup do not navigate away; **סגירה** hides the popup and stays
+  on the weather view.
+- Tapping an album photo or its card wrapper stays on the weather view.
+
+The Fire tablet may send `pointerup` and `touchend` without synthesizing a
+`click`. Keep the desktop `click` path too, and do not dismiss on `pointerdown`.
+
 The latest Web Console check found 23 control tiles and both Home Assistant
 connections loaded. After reloading the kiosk page, the weather header was
 hidden; removing its injected style and dispatching a route-change event
 reapplied the rule. A refreshed, full-size tablet capture now shows the weather
 view in portrait with album photos and date captions, and no visible Home
-Assistant header or white strip. This confirms the screen after reload; a
-physical album retest for the wrapper-based tap guard is pending. See the
+Assistant header or white strip. This confirms the screen after reload. A
+physical tablet check has since confirmed the album tap guard. See the
 [dashboard load measurements](./performance.md).
 
 Kiosk Satellite applies adaptive brightness to the Dim level. Its separate
