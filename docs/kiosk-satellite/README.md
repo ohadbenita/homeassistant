@@ -55,7 +55,9 @@ The overlay also hides on a noninteractive `pointerup`, while retaining its
 click. Chip and post-office controls, plus the album, keep the weather frame
 open. The tap guard checks the album's rendered `hui-card` config as well as the
 `album-slideshow-card` element so touches delivered to its card wrapper remain
-interactive.
+interactive. After a background touch, the iframe stays mounted until the
+browser dispatches its click or a 200 ms touch-only fallback expires; this keeps
+the dismissing press from activating a control beneath the overlay.
 
 The latest Web Console check found 23 control tiles and both Home Assistant
 connections loaded. After reloading the kiosk page, the weather header was
