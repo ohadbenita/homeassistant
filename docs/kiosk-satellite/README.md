@@ -52,8 +52,9 @@ navigating away from the controls page.
 
 The overlay also hides on a noninteractive `pointerup`, while retaining its
 `click` fallback. The Fire tablet can complete a touch without synthesizing a
-click. Chip and post-office controls, plus the album, keep the weather frame
-open. The tap guard checks the album's rendered `hui-card` config as well as the
+click. Clinic, parcel, and post-office chips, plus the album, keep the weather
+frame open. The tap guard includes the clinic's `data-kitchen-clalit-open`
+selector and checks the album's rendered `hui-card` config as well as the
 `album-slideshow-card` element so touches delivered to its card wrapper remain
 interactive. After a background touch, the iframe stays mounted until the
 browser dispatches its click or a 200 ms touch-only fallback expires; this keeps
