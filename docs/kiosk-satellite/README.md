@@ -50,6 +50,10 @@ control after dismissing the saver. The controls dashboard's “Back to
 screensaver” tile turns on Kiosk Satellite's screensaver-active switch without
 navigating away from the controls page.
 
+The overlay also hides on a noninteractive `pointerup`, while retaining its
+`click` fallback. The Fire tablet can complete a touch without synthesizing a
+click. Chip, post-office, and gallery interactions keep the weather frame open.
+
 The latest Web Console check found 23 control tiles and both Home Assistant
 connections loaded. After reloading the kiosk page, the weather header was
 hidden; removing its injected style and dispatching a route-change event
