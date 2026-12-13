@@ -5,6 +5,25 @@ Kitchen Fire Tablet export. It includes reverse portrait orientation, adaptive
 brightness from the kitchen FP2, the one-minute idle timer, and dashboard
 styling and tap feedback.
 
+## Unattended app updates
+
+Home Assistant automatically installs releases reported by
+`update.kitchen_fire_tablet_update`. It queries the tablet before each install
+to confirm that the update can run silently and reopen the kiosk. The tablet
+has its own update automation and is excluded from the Telegram update menu.
+
+The Fire tablet's [update helper][update-helper] survives app updates and stops
+when the tablet reboots. If a release is waiting and the helper is unavailable,
+Home Assistant leaves the release pending and posts a persistent notification.
+Reconnect the tablet to the authorized Mac with a USB data cable while logged
+in. Its `local.kitchen-tablet.update-helper` login agent runs the
+[USB watcher](../../scripts/kitchen_tablet_update_helper.sh) for the configured
+tablet serial. The tablet can return to its wall charger once **Device →
+Optional update helper** shows ready. Home Assistant retries pending releases
+every 15 minutes.
+
+[update-helper]: https://kiosksatellite.com/docs/updates/#optional-update-helper
+
 ## Restore
 
 For a full restore, use **Device → Configuration → Import configuration** in
