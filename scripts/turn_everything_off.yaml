@@ -252,11 +252,6 @@ turn_everything_off:
       target:
         entity_id: "{{ lights_to_turn_off }}"
 
-    - action: light.turn_off
-      continue_on_error: true
-      target:
-        entity_id: light.main_hallway_printer
-
     - action: script.turn_everything_off_live_activity
       data:
         message: 'Turning off AC and lights'
