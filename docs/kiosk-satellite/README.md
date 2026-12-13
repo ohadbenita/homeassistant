@@ -46,8 +46,9 @@ page reload. The script waits for the weather frame to render before showing
 it. The overlay keeps checking until the weather dashboard is ready, even if
 Home Assistant takes more than a few seconds to load. When the screensaver
 becomes active, it restores the iframe's weather route with Home Assistant's
-in-page navigation event. A background pointer shields the controls page for 700 ms so the same touch cannot activate a
-control after dismissing the saver. The controls dashboard's “Back to
+in-page navigation event. A background pointer shields the controls page for
+700 ms so the same touch cannot activate a control after dismissing the saver.
+The controls dashboard's “Back to
 screensaver” tile turns on Kiosk Satellite's screensaver-active switch without
 navigating away from the controls page.
 
@@ -77,6 +78,13 @@ touches:
 
 The Fire tablet may send `pointerup` and `touchend` without synthesizing a
 `click`. Keep the desktop `click` path too, and do not dismiss on `pointerdown`.
+
+The UI-managed weather card remembers a primary touch that starts on a parcel,
+post-office, or clinic chip or the popup close button. If the release lands on
+an ancestor within 30 CSS pixels, it still handles the original target. It also
+suppresses a trailing click from that handled touch so it cannot reach the
+card's background-navigation handler. A new touch clears that suppression;
+ordinary background taps and desktop clicks keep their existing behavior.
 
 The latest Web Console check found 23 control tiles and both Home Assistant
 connections loaded. After reloading the kiosk page, the weather header was
