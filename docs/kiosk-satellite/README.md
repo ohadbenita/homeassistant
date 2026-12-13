@@ -43,9 +43,10 @@ parcel and gallery controls continue to work in the weather view. If the kiosk
 starts on the weather route, the script waits for the weather frame to render,
 then switches the underlying Home Assistant route to controls without a full
 page reload. The script waits for the weather frame to render before showing
-it. When the screensaver becomes active, it restores the iframe's weather
-route with Home Assistant's in-page navigation event. A background pointer
-shields the controls page for 700 ms so the same touch cannot activate a
+it. The overlay keeps checking until the weather dashboard is ready, even if
+Home Assistant takes more than a few seconds to load. When the screensaver
+becomes active, it restores the iframe's weather route with Home Assistant's
+in-page navigation event. A background pointer shields the controls page for 700 ms so the same touch cannot activate a
 control after dismissing the saver. The controls dashboard's “Back to
 screensaver” tile turns on Kiosk Satellite's screensaver-active switch without
 navigating away from the controls page.
