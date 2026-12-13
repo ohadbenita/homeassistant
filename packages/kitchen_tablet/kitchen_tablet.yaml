@@ -131,7 +131,75 @@ script:
         target:
           entity_id: sensor.17track_in_transit
 
+rest_command:
+  kitchen_tablet_update_status:
+    url: "http://192.168.1.47:2324/api/commands/getUpdateStatus"
+    method: post
+    headers:
+      authorization: !secret kitchen_kiosk_api_authorization
+    content_type: application/json
+    payload: '{}'
+
 automation:
+  - alias: Kitchen tablet - install Kiosk Satellite updates
+    id: kitchen_tablet_install_kiosk_satellite_updates
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: update.kitchen_fire_tablet_update
+        to: 'on'
+      - trigger: state
+        entity_id: update.kitchen_fire_tablet_update
+        to: 'off'
+        id: up_to_date
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: '/15'
+    actions:
+      - if: "{{ trigger is defined and trigger.id | default('') == 'up_to_date' }}"
+        then:
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: kitchen_tablet_update_blocked
+          - stop: Kiosk Satellite has no pending update.
+      - condition: state
+        entity_id: update.kitchen_fire_tablet_update
+        state: 'on'
+      - action: rest_command.kitchen_tablet_update_status
+        response_variable: response
+      - condition: template
+        value_template: >-
+          {{ response.status == 200 and response.content is mapping
+             and response.content.ok is true and response.content.data is mapping }}
+      - variables:
+          status: "{{ response.content.data }}"
+      - condition: template
+        value_template: >-
+          {{ status.availableVersion is string
+             and status.availableVersion == state_attr('update.kitchen_fire_tablet_update', 'latest_version')
+             and status.installing is false and status.progress is none
+             and is_state('update.kitchen_fire_tablet_update', 'on') }}
+      - if: "{{ status.silent is true and status.canRelaunch is true }}"
+        then:
+          - action: update.install
+            target:
+              entity_id: update.kitchen_fire_tablet_update
+        else:
+          - action: persistent_notification.create
+            data:
+              notification_id: kitchen_tablet_update_blocked
+              title: Kitchen tablet update waiting
+              message: >-
+                Kiosk Satellite {{ status.availableVersion }} is pending.
+                {% if status.silent is not true %}
+                Reconnect the tablet to its authorized Mac by USB to start the update helper.
+                {% endif %}
+                {% if status.canRelaunch is not true %}
+                Allow Kiosk Satellite to display over other apps so it can reopen the dashboard.
+                {% endif %}
+                Home Assistant will check again within 15 minutes.
+
   - alias: Kitchen tablet - receive Israel Post pickup SMS
     id: kitchen_tablet_receive_israel_post_pickup_sms
     mode: queued

@@ -399,16 +399,16 @@ automation:
       - platform: homeassistant
         event: start
       - platform: template
-        value_template: >
-          {{ states.update | selectattr('state', 'eq', 'on') | list | count > 0 }}
+        value_template: &manual_updates_available >-
+          {{ states.update | selectattr('state', 'eq', 'on')
+             | rejectattr('entity_id', 'eq', 'update.kitchen_fire_tablet_update') | list | count > 0 }}
       - platform: state
         entity_id: input_boolean.skip_firmware_updates
         to: 'off'
 
     condition:
       - condition: template
-        value_template: >
-          {{ states.update | selectattr('state', 'eq', 'on') | list | count > 0 }}
+        value_template: *manual_updates_available
       - condition: state
         entity_id: input_boolean.skip_firmware_updates
         state: 'off'
@@ -416,12 +416,12 @@ automation:
     action:
       - delay:
           minutes: 1
-      - condition: template
-        value_template: >-
-          {{ states.update | selectattr('state', 'eq', 'on') | list | count > 0 }}
       - variables:
-          pending_updates: >-
-            {{ states.update | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}
+          pending_updates: &pending_manual_updates >-
+            {{ states.update | selectattr('state', 'eq', 'on') | map(attribute='entity_id')
+               | reject('eq', 'update.kitchen_fire_tablet_update') | list }}
+      - condition: template
+        value_template: "{{ pending_updates | count > 0 }}"
       - action: telegram_bot.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
@@ -455,11 +455,12 @@ automation:
     action:
       - variables:
           selected_update: "{{ trigger.event.data.data | regex_replace('^/update_', '') }}"
+          pending_updates: *pending_manual_updates
           update_entities: >-
             {% if trigger.event.data.data == '/trigger_pending_updates' %}
-              {{ states.update | selectattr('state', 'eq', 'on') | map(attribute='entity_id') | list }}
+              {{ pending_updates }}
             {% else %}
-              {{ [selected_update] if is_state(selected_update, 'on') else [] }}
+              {{ [selected_update] if selected_update in pending_updates else [] }}
             {% endif %}
           update_names: >-
             {% set ns = namespace(names=[]) %}
