@@ -37,6 +37,7 @@ all_lights:
     - switch.clinic_door_flood_light
     - switch.ella_balcony_light
     - switch.shelly1pmminig3_34b7da92adb0_switch_0
+    - light.main_hallway_printer
 all_ac:
   entities:
     - climate.living_room_ac_smartair
