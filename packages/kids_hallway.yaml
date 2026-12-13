@@ -142,7 +142,7 @@ automation:
     action:
       - action: homeassistant.turn_off
         entity_id:
-          - switch.shelly1pmminig3_34b7da92c7a4_switch_0  # hallway printer ceiling light
+          - light.main_hallway_printer  # hallway printer
           - switch.shelly1pmminig3_34b7da8f85bc_switch_0  # upstairs stairs and upper hallway
           - switch.shelly1pmminig3_dcda0cafe368_switch_0  # kids hallway spot lights
           - switch.shelly1pmminig3_34b7da8a0338_switch_0  # shelter main light
@@ -236,7 +236,7 @@ automation:
 
     action:
       - action: homeassistant.turn_on
-        entity_id: switch.main_hallway_printer_fingerbot
+        entity_id: light.main_hallway_printer
 
 
   - alias: "Toggle basement stairs spots on switch change"
