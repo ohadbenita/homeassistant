@@ -236,7 +236,7 @@ automation:
 
     action:
       - action: homeassistant.turn_on
-        entity_id: light.main_hallway_printer
+        entity_id: switch.main_hallway_printer_fingerbot
 
 
   - alias: "Toggle basement stairs spots on switch change"
