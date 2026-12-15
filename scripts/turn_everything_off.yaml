@@ -183,6 +183,13 @@ turn_everything_off_live_activity_demo:
       data:
         tag: turn_everything_off_demo
 
+turn_everything_off_start_parking_light:
+  alias: 'Turn Everything Off - Start Parking Light'
+  sequence:
+    - action: light.turn_on
+      target:
+        entity_id: light.parking_flood_light
+
 turn_everything_off:
   alias: 'Turn Everything Off Script'
   sequence:
@@ -206,11 +213,13 @@ turn_everything_off:
 
     - if: "{{ is_state('sun.sun', 'below_horizon') }}"
       then:
-        - action: homeassistant.turn_on
+        - action: switch.turn_on
           target:
-            entity_id:
-              - light.parking_flood_light
-              - switch.shellyplus2pm_fcb467a684e8_switch_1
+            entity_id: switch.shellyplus2pm_fcb467a684e8_switch_1
+        # Start the parking light without blocking the rest of the shutdown.
+        - action: script.turn_on
+          target:
+            entity_id: script.turn_everything_off_start_parking_light
 
     - variables:
         funny_suffix: >-
@@ -289,7 +298,7 @@ turn_everything_off:
         icon: mdi:blinds
 
     # 2) Wait for either:
-    #    - The entrance door is closed for 60s
+    #    - The entrance door is closed for 30s
     #    - OR no one is home for 10s
     - action: script.turn_everything_off_live_activity
       data:
@@ -303,7 +312,7 @@ turn_everything_off:
           entity_id: binary_sensor.entrance_door_contact
           to: 'off'
           for:
-            seconds: 60
+            seconds: 30
         - platform: numeric_state
           entity_id: sensor.people_at_home
           below: 1
@@ -361,6 +370,9 @@ turn_everything_off:
         progress: 95
         color: '#2196F3'
         icon: mdi:blinds-horizontal-closed
+
+    # Finish any in-flight startup before switching off the light and its relay.
+    - wait_template: "{{ is_state('script.turn_everything_off_start_parking_light', 'off') }}"
 
     - action: light.turn_off
       target:
