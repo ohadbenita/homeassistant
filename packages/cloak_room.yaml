@@ -215,10 +215,10 @@ automation:
                 parse_mode: markdown
 
 
-  - alias: Cloak Room Breaker Panel Contact Controls Sonoff S20
+  - alias: Cloak Room Breaker Panel Contact Controls Fan
     id: cloak_room_breaker_panel_contact_controls_sonoff_s20
     description: >
-      Turns the cloak room Sonoff S20 on when the breaker panel contact is closed,
+      Turns the cloak room fan on when the breaker panel contact is closed,
       and off when the contact is open.
     mode: single
 
@@ -241,7 +241,7 @@ automation:
             sequence:
               - service: switch.turn_on
                 target:
-                  entity_id: switch.sonoff_s20_02
+                  entity_id: switch.cloak_room_tuya_usb_switch_left
 
           - conditions:
               - condition: trigger
@@ -249,4 +249,4 @@ automation:
             sequence:
               - service: switch.turn_off
                 target:
-                  entity_id: switch.sonoff_s20_02
+                  entity_id: switch.cloak_room_tuya_usb_switch_left
