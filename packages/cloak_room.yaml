@@ -137,7 +137,7 @@ automation:
                 data:
                   brightness_pct: 100
               - action: switch.turn_on
-                entity_id: switch.cloak_room_tuya_usb_switch_center
+                entity_id: switch.cloak_room_reolink_screen
           - conditions:
               - condition: state
                 entity_id: binary_sensor.breaker_panel_01_contact
@@ -147,7 +147,7 @@ automation:
                 target:
                   entity_id: light.breaker_panel_led_01
               - action: switch.turn_off
-                entity_id: switch.cloak_room_tuya_usb_switch_center
+                entity_id: switch.cloak_room_reolink_screen
         default: []
     mode: single
 
