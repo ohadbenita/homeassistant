@@ -136,49 +136,20 @@ automation:
         entity_id: switch.shelly1pmminig3_34b7da92245c_switch_0
 
 
-  - alias: 'Kitchen - toggle lights by single button press'
-    id: kitchen_toggle_lights_by_switch
-    initial_state: true
-    mode: single
-    trigger:
-      - platform: state
-        entity_id: sensor.entrance_01_action
-        to: 'single'
-
-    action:
-      - choose:
-          - conditions:
-              - condition: template
-                value_template: >
-                  {% set switches = [states('switch.shellyplus2pm_fcb4670e68e8_switch_0'), states('switch.shellyplus2pm_fcb4670e68e8_switch_1'), states('switch.shelly1pmminig3_34b7da92245c_switch_0'), states('switch.living_room_couch_light')] %}
-                  {% set on_switches = switches | select('eq', 'on') | list %}
-                  {{ on_switches | length > 2 }}
-            sequence:
-              - action: homeassistant.turn_off
-                target:
-                  entity_id:
-                    - switch.shellyplus2pm_fcb4670e68e8_switch_0
-                    - switch.shellyplus2pm_fcb4670e68e8_switch_1
-                    - switch.living_room_couch_light
-                    - switch.shelly1pmminig3_34b7da92245c_switch_0
-        default:
-          - action: switch.turn_on
-            target:
-              entity_id:
-                - switch.shellyplus2pm_fcb4670e68e8_switch_0
-                - switch.shellyplus2pm_fcb4670e68e8_switch_1
-                - switch.shelly1pmminig3_34b7da92245c_switch_0
-                - switch.living_room_couch_light
-
-
-  - alias: 'Kitchen - turn everything off by double button press'
+  - alias: 'Entrance button - turn everything off on single, double, or hold'
     id: kitchen_turn_everything_off
     initial_state: true
     mode: single
     trigger:
       - platform: state
         entity_id: sensor.entrance_01_action
+        to: 'single'
+      - platform: state
+        entity_id: sensor.entrance_01_action
         to: 'double'
+      - platform: state
+        entity_id: sensor.entrance_01_action
+        to: 'hold'
 
     action:
       - action: script.turn_everything_off
