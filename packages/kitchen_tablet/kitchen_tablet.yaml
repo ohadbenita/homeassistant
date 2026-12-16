@@ -114,7 +114,8 @@ script:
           track_service: "{{ config_entry_id('sensor.17track_in_transit') }}"
       - condition: template
         value_template: >-
-          {{ track_service and code is match('^[A-Z]{2}[0-9]{9}(?:[A-Z][A-Z0-9]|[0-9][A-Z])$') }}
+          {% from 'israel_post.jinja' import tracking_number_pattern %}
+          {{ track_service and (tracking_number | default('') | trim) is match('^' ~ tracking_number_pattern ~ '$') }}
       - action: seventeentrack.get_packages
         data:
           config_entry_id: "{{ track_service }}"
@@ -212,7 +213,8 @@ automation:
     variables:
       message: "{{ trigger.json.message | default('', true) }}"
       tracking_number: >-
-        {{ (message | regex_findall('(?i)[A-Z]{2}[0-9]{10}[A-Z]') | first)
+        {% from 'israel_post.jinja' import tracking_token_pattern %}
+        {{ (message | regex_findall(tracking_token_pattern) | first)
            | default('', true) | upper }}
       pickup_code: >-
         {{ (message | regex_findall('[א-ת]\\s*[0-9]{4}') | first)
@@ -236,6 +238,9 @@ automation:
             {% endfor -%}
             {% set codes.entries = codes.entries + [tracking_number ~ '|' ~ pickup_code] -%}
             {{ codes.entries | join(',') }}
+      - action: script.register_israel_post_parcel
+        data:
+          tracking_number: "{{ tracking_number }}"
 
   - alias: Kitchen tablet - clean living room
     id: kitchen_tablet_clean_living_room

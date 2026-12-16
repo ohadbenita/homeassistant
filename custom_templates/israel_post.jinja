@@ -1,0 +1,3 @@
+{# A suffix can be one or two letters, or a letter and a digit (e.g. N1). #}
+{% set tracking_number_pattern = '[A-Za-z]+[0-9]{6,}(?:[A-Za-z][A-Za-z0-9]?)?' %}
+{% set tracking_token_pattern = '(?<![A-Za-z0-9])' ~ tracking_number_pattern ~ '(?![A-Za-z0-9])' %}
