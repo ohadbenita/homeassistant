@@ -141,10 +141,10 @@ automation:
     initial_state: true
     trigger:
       - platform: state
-        entity_id: binary_sensor.ella_room_occupancy
+        entity_id: binary_sensor.ella_room_fp1_presence
         to: 'off'
         for:
-          minutes: 15
+          minutes: 10
 
     condition:
       condition: template
@@ -162,10 +162,10 @@ automation:
     initial_state: true
     trigger:
       - platform: state
-        entity_id: binary_sensor.ella_room_occupancy
+        entity_id: binary_sensor.ella_room_fp1_presence
         to: 'off'
         for:
-          minutes: 30
+          minutes: 10
 
     action:
       - action: switch.turn_off
