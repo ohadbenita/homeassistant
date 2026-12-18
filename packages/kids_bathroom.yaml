@@ -89,6 +89,30 @@ automation:
         entity_id: switch.shellyplus2pm_fcb467a557a0_switch_1
 
 
+  - alias: "Kids bathroom - Sync terrarium center with main light"
+    id: kids_bathroom_sync_terrarium_center
+    mode: restart
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: state
+        entity_id:
+          - switch.shellyplus2pm_fcb467a557a0_switch_1
+          - switch.kids_bathroom_terrarium_center
+        to: ['on', 'off']
+    variables:
+      main_light: "{{ states('switch.shellyplus2pm_fcb467a557a0_switch_1') }}"
+    condition:
+      - condition: template
+        value_template: >-
+          {% set center = states('switch.kids_bathroom_terrarium_center') %}
+          {{ main_light in ['on', 'off'] and center in ['on', 'off'] and center != main_light }}
+    action:
+      - action: "switch.turn_{{ main_light }}"
+        target:
+          entity_id: switch.kids_bathroom_terrarium_center
+
+
   - alias: 'Kids bathroom i4 switches - Toggle clinic door lock'
     id: kids_bathroom_switch_button_actions
     initial_state: true
