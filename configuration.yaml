@@ -17,6 +17,10 @@ recorder:
   purge_keep_days: 30
   db_url: !secret hass_db_url
   commit_interval: 30
+  include:
+    entities:
+      - sensor.electricity_meter_lora_rssi
+      - sensor.electricity_meter_wi_fi_rssi
   exclude:
     entity_globs:
       - sensor.*_rssi
