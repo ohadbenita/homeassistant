@@ -185,6 +185,19 @@ script:
 
 
 template:
+  binary_sensor:
+    - name: Pergola presence
+      unique_id: pergola_presence
+      device_class: occupancy
+      state: >-
+        {{ is_state('binary_sensor.occupancy_sensor_b978_occupancy', 'on')
+           or is_state('binary_sensor.occupancy_sensor_a2f5_occupancy', 'on') }}
+      availability: >-
+        {{ is_state('binary_sensor.occupancy_sensor_b978_occupancy', 'on')
+           or is_state('binary_sensor.occupancy_sensor_a2f5_occupancy', 'on')
+           or (is_state('binary_sensor.occupancy_sensor_b978_occupancy', 'off')
+               and is_state('binary_sensor.occupancy_sensor_a2f5_occupancy', 'off')) }}
+
   fan:
     - name: "Balcony"
       state: >-
