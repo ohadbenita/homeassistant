@@ -321,6 +321,37 @@ automation:
         entity_id: light.parking_flood_light
 
 
+  - alias: "Turn on pergola fan light on Xiaomi BLE motion at night"
+    id: balcony_pergola_fan_light_xiaomi_motion
+    mode: single
+    max_exceeded: silent
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.occupancy_sensor_b978_occupancy
+          - binary_sensor.occupancy_sensor_a2f5_occupancy
+        to: "on"
+    condition:
+      - condition: or
+        conditions:
+          - condition: sun
+            after: sunset
+            after_offset: "-00:15:00"
+          - condition: sun
+            before: sunrise
+            before_offset: "00:15:00"
+      - condition: state
+        entity_id: light.balcony_fan_light
+        state: "off"
+    action:
+      - action: light.turn_on
+        target:
+          entity_id: light.balcony_fan_light
+      # The remote toggles the light. Ignore overlapping motion until power feedback arrives.
+      - wait_template: "{{ is_state('light.balcony_fan_light', 'on') }}"
+        timeout: "00:00:30"
+
+
   - alias: "Turn on pergola fan light when motion is detected"
     id: balcony_turn_on_pergola_fan_light_when_motion_detected
     initial_state: false
