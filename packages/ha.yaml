@@ -256,7 +256,25 @@ automation:
     id: ha_core_devices_availability_check
     mode: single
     initial_state: true
+    variables:
+      bluetooth_proxies: &bluetooth_proxies
+        - device_tracker.esp32_bluetooth_proxy_94d9bc  # Ella's room
+        - device_tracker.esp32_bluetooth_proxy_94f1a4  # Master bedroom
+        - device_tracker.esp32_bluetooth_proxy_94da3c  # Basement
+        - device_tracker.esp_bluetooth_proxy_kitchen
+        - device_tracker.esp32_bluetooth_proxy_bc37f8  # Study
+        - device_tracker.guest_bathroom_bluetooth_proxy
+        - device_tracker.esp32_bluetooth_proxy_bdbd30  # Clinic
+        - device_tracker.esp32_bluetooth_proxy_6eb308  # Pergola
+      proxy_offline_states: &proxy_offline_states
+        - not_home
+        - unknown
+        - unavailable
     trigger:
+      - platform: state
+        entity_id: *bluetooth_proxies
+        not_from: *proxy_offline_states
+        to: *proxy_offline_states
       - platform: template
         value_template: >
           {% set core_devices = [
@@ -302,8 +320,8 @@ automation:
               'switch.shellyplus2pm_fcb4670e68e8_switch_1',
               'switch.living_room_couch_light',
               'switch.shelly1pmminig3_34b7da92245c_switch_0'
-            ] -%}
-              {% if states(entity_id) == 'unknown' or is_state(entity_id, 'unavailable') %}
+            ] + bluetooth_proxies -%}
+              {% if states(entity_id) in (proxy_offline_states if entity_id in bluetooth_proxies else ['unknown', 'unavailable']) %}
                 - {{ state_attr(entity_id, 'friendly_name') | replace("_", "\\_") }} - {{ entity_id | replace("_", "\\_") }}
               {%- endif -%}
               {%- endfor -%}
