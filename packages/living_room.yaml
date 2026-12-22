@@ -155,86 +155,184 @@ automation:
       - action: script.turn_everything_off
 
 
-  - alias: 'Living room fireplace switch - turn on AC'
-    id: living_room_fireplace_switch_turn_on_ac
-    initial_state: true
-    mode: single
+  - alias: 'Living room fireplace switch - AC and shutters'
+    id: living_room_fireplace_switch_ac_and_shutters
+    mode: queued
     trigger:
       - platform: state
         entity_id: sensor.living_room_01_action
-        to: 'button_2_single'
-
+        to:
+          - button_1_single
+          - button_2_single
+          - button_3_single
+          - button_4_single
+          - button_5_single
+          - button_5_double
+          - button_5_triple
+          - button_6_single
+          - button_6_double
+          - button_6_triple
     action:
       - choose:
-          - conditions:
-              - condition: numeric_state
-                entity_id: input_number.daily_expected_max_temperature
-                above: 23
-              - condition: template
-                value_template: >
-                  {{ state_attr('weather.openweathermap', 'temperature') | float(0) > 23 }}
+          - alias: turn off AC
+            conditions: "{{ trigger.to_state.state == 'button_1_single' }}"
             sequence:
-              - action: climate.set_hvac_mode
+              - action: climate.turn_off
+                target:
+                  entity_id: climate.living_room_ac_smartair
+          - alias: turn on AC
+            conditions: "{{ trigger.to_state.state == 'button_2_single' }}"
+            sequence:
+              - choose:
+                  - conditions:
+                      - condition: numeric_state
+                        entity_id: input_number.daily_expected_max_temperature
+                        above: 23
+                      - condition: template
+                        value_template: >
+                          {{ state_attr('weather.openweathermap', 'temperature') | float(0) > 23 }}
+                    sequence:
+                      - action: climate.set_hvac_mode
+                        target:
+                          entity_id: climate.living_room_ac_smartair
+                        data:
+                          hvac_mode: 'cool'
+                default:
+                  - service: climate.set_hvac_mode
+                    target:
+                      entity_id: climate.living_room_ac_smartair
+                    data:
+                      hvac_mode: 'heat'
+          - alias: Decrease AC temperature
+            conditions: "{{ trigger.to_state.state == 'button_3_single' }}"
+            sequence:
+              - action: climate.set_temperature
                 target:
                   entity_id: climate.living_room_ac_smartair
                 data:
-                  hvac_mode: 'cool'
-        default:
-          - service: climate.set_hvac_mode
-            target:
-              entity_id: climate.living_room_ac_smartair
-            data:
-              hvac_mode: 'heat'
+                  temperature: "{{ state_attr('climate.living_room_ac_smartair', 'temperature') | float - 1 }}"
+          - alias: Increase AC temperature
+            conditions: "{{ trigger.to_state.state == 'button_4_single' }}"
+            sequence:
+              - action: climate.set_temperature
+                target:
+                  entity_id: climate.living_room_ac_smartair
+                data:
+                  temperature: "{{ state_attr('climate.living_room_ac_smartair', 'temperature') | float + 1 }}"
+          - alias: Close living room shutters
+            conditions:
+              - condition: template
+                value_template: "{{ trigger.to_state.state == 'button_5_single' }}"
+              - &fireplace_home
+                condition: state
+                entity_id: input_boolean.away_mode
+                state: 'off'
+            sequence:
+              - action: cover.set_cover_position
+                target:
+                  entity_id:
+                    - cover.living_room_right_window
+                    - cover.living_room_middle_window
+                    - cover.shelly2pmg3_e4b32313d15c_cover_0  # left window
+                data:
+                  position: 35
+          - alias: Close dining room shutters
+            conditions:
+              - condition: template
+                value_template: "{{ trigger.to_state.state == 'button_5_double' }}"
+              - *fireplace_home
+            sequence:
+              - action: cover.set_cover_position
+                target:
+                  entity_id:
+                    - cover.shelly2pmg3_34cdb0776380_cover_0
+                    - cover.dining_room_main_window
+                    - cover.dining_room_left_window
+                data:
+                  position: 35
 
+              - if:
+                  - condition: state
+                    entity_id: sun.sun
+                    state: 'below_horizon'
+                then:
+                  - action: cover.set_cover_position
+                    target:
+                      entity_id: cover.kitchen_window
+                    data:
+                      position: 35
+          - alias: Close public space shutters
+            conditions:
+              - condition: template
+                value_template: "{{ trigger.to_state.state == 'button_5_triple' }}"
+              - *fireplace_home
+            sequence:
+              - action: cover.set_cover_position
+                target:
+                  entity_id: group.public_space_shutters
+                data:
+                  position: 0
+          - alias: Open living room shutters
+            conditions:
+              - condition: template
+                value_template: "{{ trigger.to_state.state == 'button_6_single' }}"
+              - *fireplace_home
+            sequence: &open_living_shutters
+              - action: cover.set_cover_position
+                target:
+                  entity_id:
+                    - cover.living_room_right_window
+                    - cover.living_room_middle_window
+                    - cover.shelly2pmg3_e4b32313d15c_cover_0  # left window
+                data:
+                  position: 80
+          - alias: Open dining room shutters
+            conditions:
+              - condition: template
+                value_template: "{{ trigger.to_state.state == 'button_6_double' }}"
+              - *fireplace_home
+            sequence: &open_dining_shutters
+              - action: cover.set_cover_position
+                target:
+                  entity_id:
+                    - cover.shelly2pmg3_34cdb0776380_cover_0
+                    - cover.dining_room_left_window
+                data:
+                  position: 80
 
-  - alias: 'Living room fireplace switch - turn off AC'
-    id: living_room_fireplace_switch_turn_off_ac
+              - action: cover.set_cover_position
+                target:
+                  entity_id: cover.dining_room_main_window
+                data:
+                  position: 100
+          - alias: Open public space shutters
+            conditions:
+              - condition: template
+                value_template: "{{ trigger.to_state.state == 'button_6_triple' }}"
+              - *fireplace_home
+            sequence:
+              - action: cover.set_cover_position
+                target:
+                  entity_id: group.public_space_shutters
+                data:
+                  position: 100
+
+  - alias: 'Entrance switch - Open living and dining room shutters'
+    id: entrance_switch_open_living_and_dining_room_shutters
     initial_state: true
     mode: single
     trigger:
       - platform: state
-        entity_id: sensor.living_room_01_action
-        to: 'button_1_single'
-
+        entity_id: sensor.entrance_01_action
+        to: 'hold'
+    condition:
+      - condition: state
+        entity_id: input_boolean.away_mode
+        state: 'off'
     action:
-      - action: climate.turn_off
-        target:
-          entity_id: climate.living_room_ac_smartair
-
-
-  - alias: 'Living room fireplace switch - Increase AC temperature'
-    id: living_room_fireplace_increase_ac_temperature
-    initial_state: true
-    mode: single
-    trigger:
-      - platform: state
-        entity_id: sensor.living_room_01_action
-        to: 'button_4_single'
-
-    action:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.living_room_ac_smartair
-        data:
-          temperature: "{{ state_attr('climate.living_room_ac_smartair', 'temperature') | float + 1 }}"
-
-
-  - alias: 'Living room fireplace switch - Decrease AC temperature'
-    id: living_room_fireplace_decrease_ac_temperature
-    initial_state: true
-    mode: single
-    trigger:
-      - platform: state
-        entity_id: sensor.living_room_01_action
-        to: 'button_3_single'
-
-    action:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.living_room_ac_smartair
-        data:
-          temperature: "{{ state_attr('climate.living_room_ac_smartair', 'temperature') | float - 1 }}"
-
+      - parallel:
+          - sequence: *open_living_shutters
+          - sequence: *open_dining_shutters
 
   - alias: Notify TV is playing for turning the lights off
     id: kitchen_notify_tv_is_playing_before_turning_lights_off
