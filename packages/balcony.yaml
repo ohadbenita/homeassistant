@@ -347,9 +347,27 @@ automation:
       - action: light.turn_on
         target:
           entity_id: light.balcony_fan_light
-      # The remote toggles the light. Ignore overlapping motion until power feedback arrives.
-      - wait_template: "{{ is_state('light.balcony_fan_light', 'on') }}"
-        timeout: "00:00:30"
+      # Keep this run active so more motion resets the timer without toggling the light.
+      - wait_for_trigger:
+          - platform: template
+            id: clear
+            value_template: >-
+              {{ is_state('binary_sensor.occupancy_sensor_b978_occupancy', 'off')
+                 and is_state('binary_sensor.occupancy_sensor_a2f5_occupancy', 'off') }}
+            for: "00:10:00"
+          - platform: state
+            id: switched_off
+            entity_id: light.balcony_fan_light
+            to: "off"
+      - condition: template
+        value_template: "{{ wait.trigger.id == 'clear' }}"
+      # The remote uses a toggle for both directions.
+      - condition: state
+        entity_id: light.balcony_fan_light
+        state: "on"
+      - action: light.turn_off
+        target:
+          entity_id: light.balcony_fan_light
 
 
   - alias: "Turn on pergola fan light when motion is detected"
