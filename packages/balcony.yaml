@@ -340,9 +340,7 @@ automation:
     max_exceeded: silent
     trigger:
       - platform: state
-        entity_id:
-          - binary_sensor.occupancy_sensor_b978_occupancy
-          - binary_sensor.occupancy_sensor_a2f5_occupancy
+        entity_id: binary_sensor.pergola_presence
         to: "on"
     condition:
       - condition: or
@@ -362,11 +360,10 @@ automation:
           entity_id: light.balcony_fan_light
       # Keep this run active so more motion resets the timer without toggling the light.
       - wait_for_trigger:
-          - platform: template
+          - platform: state
             id: clear
-            value_template: >-
-              {{ is_state('binary_sensor.occupancy_sensor_b978_occupancy', 'off')
-                 and is_state('binary_sensor.occupancy_sensor_a2f5_occupancy', 'off') }}
+            entity_id: binary_sensor.pergola_presence
+            to: "off"
             for: "00:10:00"
           - platform: state
             id: switched_off
