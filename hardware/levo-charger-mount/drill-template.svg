@@ -11,7 +11,9 @@
     <text x="105" y="31" font-size="4">A4   •   Print at 100%   •   Disable fit to page</text>
     <path d="M105 39l-3 4h6Z" fill="#146770"/>
     <text x="105" y="49" font-size="3.5" font-weight="bold">TOP</text>
-    <rect x="8" y="56" width="194" height="176" rx="15" stroke="#64858d"
+    <path d="M23 56H187A15 15 0 0 1 202 71V207A15 15 0 0 1 187 222H119V197
+             A13 13 0 0 0 106 184H104A13 13 0 0 0 91 197V222H23
+             A15 15 0 0 1 8 207V71A15 15 0 0 1 23 56Z" stroke="#64858d"
           stroke-dasharray="2,2" stroke-width=".3" fill="none"/>
     <g stroke="#146770" fill="none" stroke-width=".25">
       <path d="M40 68H89M121 68H170M32 76V99M32 114V137M40 145H170M178 76V137"/>
@@ -23,8 +25,8 @@
       <text transform="translate(33.5 106.5) rotate(-90)">77 mm</text>
       <text x="105" y="105" font-weight="bold">Level the upper two centres.</text>
       <text x="105" y="112">Mark all four crosses through the paper.</text>
-      <text x="105" y="179">The dashed line shows the backplate footprint.</text>
-      <text x="105" y="187">Choose drill size to suit your wall fixings.</text>
+      <text x="105" y="165">The dashed line shows the backplate footprint.</text>
+      <text x="105" y="173">Choose drill size to suit your wall fixings.</text>
       <text x="105" y="250" font-weight="bold">Check scale before marking</text>
       <path d="M55 257V265M55 261H155M155 257V265" stroke="black" stroke-width=".35"/>
       <text x="105" y="273">This line must measure 100 mm between ticks.</text>
