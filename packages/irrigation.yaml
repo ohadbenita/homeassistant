@@ -371,12 +371,12 @@ automation:
               message: "[Flowers & herbs] Irrigation cycle skipped as it's probably going to rain soon"
 
 
-  # Check each minute so a restart or a missed shutdown cannot strand a line.
+  # Check every 10 minutes so a restart or a missed shutdown cannot strand a line.
   - alias: Irrigation Watchdog - lines without master or power
     id: irrigation_watchdog_lines_without_master
     trigger:
       - platform: time_pattern
-        minutes: "/1"
+        minutes: "/10"
     variables:
       lines: >-
         {{ expand('switch.irrigation_l3', 'switch.irrigation_l4', 'switch.irrigation_l5')
