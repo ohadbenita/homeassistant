@@ -1,0 +1,33 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <title>Benita charger mount • A4 drilling template</title>
+  <rect width="210" height="297" fill="white"/>
+  <defs>
+    <g id="centre" stroke="black" stroke-width=".25" fill="none">
+      <circle r="3"/><path d="M-6 0H6 M0 -6V6"/>
+    </g>
+  </defs>
+  <g font-family="Helvetica,Arial,sans-serif" fill="#183640" text-anchor="middle">
+    <text x="105" y="21" font-size="7" font-weight="bold">Benita   /   Turbo Levo</text>
+    <text x="105" y="31" font-size="4">A4   •   Print at 100%   •   Disable fit to page</text>
+    <path d="M105 39l-3 4h6Z" fill="#146770"/>
+    <text x="105" y="49" font-size="3.5" font-weight="bold">TOP</text>
+    <rect x="8" y="56" width="194" height="176" rx="15" stroke="#64858d"
+          stroke-dasharray="2,2" stroke-width=".3" fill="none"/>
+    <g stroke="#146770" fill="none" stroke-width=".25">
+      <path d="M40 68H89M121 68H170M32 76V99M32 114V137M40 145H170M178 76V137"/>
+    </g>
+    <use xlink:href="#centre" x="32" y="68"/><use xlink:href="#centre" x="178" y="68"/>
+    <use xlink:href="#centre" x="32" y="145"/><use xlink:href="#centre" x="178" y="145"/>
+    <g font-size="4">
+      <text x="105" y="69.5">146 mm</text>
+      <text transform="translate(33.5 106.5) rotate(-90)">77 mm</text>
+      <text x="105" y="105" font-weight="bold">Level the upper two centres.</text>
+      <text x="105" y="112">Mark all four crosses through the paper.</text>
+      <text x="105" y="179">The dashed line shows the backplate footprint.</text>
+      <text x="105" y="187">Choose drill size to suit your wall fixings.</text>
+      <text x="105" y="250" font-weight="bold">Check scale before marking</text>
+      <path d="M55 257V265M55 261H155M155 257V265" stroke="black" stroke-width=".35"/>
+      <text x="105" y="273">This line must measure 100 mm between ticks.</text>
+    </g>
+  </g>
+</svg>
