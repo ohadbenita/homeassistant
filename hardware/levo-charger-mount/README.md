@@ -16,10 +16,12 @@ Open each 3MF as a project in Creality Print. Confirm your material and printer 
 
 | Part | Size in mm | PETG estimate | Time estimate |
 | --- | --- | --- | --- |
-| [Fit gauge](fit-gauge.3mf) | 190 × 121 × 3 | 9.5 g | 20 min |
+| [Fit gauge](fit-gauge.3mf) | 190 × 121 × 3 | 9.6 g | 42 min |
 | [One-piece mount](mount.3mf) | 194 × 166 × 109.2 | 367 g | 13 h 57 min |
 
-Both projects were reopened and sliced in Creality Print 7.2.2 with the [Ender-3 V3 KE](https://www.creality.com/support/creality-ender-3-v3-ke) 0.4 mm nozzle profile. The back lies flat on the bed with the writing facing up. Use 0.2 mm layers, five walls, six top and bottom layers, 25% gyroid, a 5 mm outer brim and no supports.
+Both projects were reopened and sliced in Creality Print 7.2.2 with the [Ender-3 V3 KE](https://www.creality.com/support/creality-ender-3-v3-ke) 0.4 mm nozzle profile. The back lies flat on the bed with the writing facing up. Use 0.2 mm layers, five walls, six top and bottom layers, 25% gyroid and no supports. The mount uses a 5 mm outer brim.
+
+**Gauge adhesion.** Open the gauge 3MF as a project on its own. The STL only contains the geometry. The gauge uses a 6 mm outer brim with a 0.05 mm gap on textured PEI. The first layer prints at 15 mm/s with 300 mm/s² acceleration. Maximum extrusion speeds on layers two and three are 25 and 35 mm/s. The gradual speed increase continues over eight layers. Remove the brim before checking the fit.
 
 **Optional two-tone lettering.** The raised script and stripes occupy the last six layers. For the colors shown, pause after Z = 108.0 mm and change to a contrasting PETG before layer 541 at Z = 108.2 mm. Check the preview if you change layer height. A single color also works.
 
