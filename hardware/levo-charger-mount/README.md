@@ -12,7 +12,7 @@ The design targets the standard [2020 Turbo Levo 42 V, 4 A charger](https://www.
 
 ## Print on the Ender-3 V3 KE
 
-Open each 3MF as a project in Creality Print. Confirm your material and printer settings and slice locally. The projects contain no print job or automatic pause.
+Open each 3MF as a project in Creality Print. Confirm your material and printer settings and slice locally. Both projects select the yellow CR-PETG profile saved as `Flow rate 0.9`. Its inherited flow ratio is 0.95. The projects contain no print job or automatic pause.
 
 | Part | Size in mm | PETG estimate | Time estimate |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Open each 3MF as a project in Creality Print. Confirm your material and printer 
 
 Both projects were reopened and sliced in Creality Print 7.2.2 with the [Ender-3 V3 KE](https://www.creality.com/support/creality-ender-3-v3-ke) 0.4 mm nozzle profile. The back lies flat on the bed with the writing facing up. Use 0.2 mm layers, five walls, six top and bottom layers, 25% gyroid and no supports. The mount uses a 5 mm outer brim.
 
-**Gauge adhesion.** Open the gauge 3MF as a project on its own. The STL only contains the geometry. The gauge uses a 4 mm outer brim with a 0.05 mm gap on textured PEI. The first layer prints at 15 mm/s with 300 mm/s² acceleration. Maximum extrusion speeds on layers two and three are 25 and 35 mm/s. The gradual speed increase continues over eight layers. Remove the brim before checking the fit.
+**Gauge adhesion.** Open the gauge 3MF as a project on its own. The STL only contains the geometry. The gauge uses a 4 mm outer brim with a 0.05 mm gap on textured PEI. The first layer prints at 15 mm/s with 300 mm/s² acceleration. Maximum extrusion speeds on layers two and three are 25 and 35 mm/s. The gradual speed increase continues over eight layers. Check that Preview lists a brim (about 0.57 g) and a total of about 39 minutes. Peel the brim away from the outer edge and the cable notch before checking the fit.
 
 **Optional two-tone lettering.** The raised script and stripes occupy the last six layers. For the colors shown, pause after Z = 108.0 mm and change to a contrasting PETG before layer 541 at Z = 108.2 mm. Check the preview if you change layer height. A single color also works.
 
