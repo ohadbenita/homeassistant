@@ -17,11 +17,26 @@ Open each 3MF as a project in Creality Print. Confirm your material and printer 
 | Part | Size in mm | PETG estimate | Time estimate |
 | --- | --- | --- | --- |
 | [Fit gauge](fit-gauge.3mf) | 190 × 121 × 3 | 9.5 g | 20 min |
-| [One-piece mount](mount.3mf) | 194 × 176 × 116.2 | 442 g | 16 h 31 min |
+| [One-piece mount](mount.3mf) | 194 × 166 × 109.2 | 367 g | 13 h 57 min |
 
 Both projects were reopened and sliced in Creality Print 7.2.2 with the [Ender-3 V3 KE](https://www.creality.com/support/creality-ender-3-v3-ke) 0.4 mm nozzle profile. The back lies flat on the bed with the writing facing up. Use 0.2 mm layers, five walls, six top and bottom layers, 25% gyroid, a 5 mm outer brim and no supports.
 
-**Optional two-tone lettering.** The raised script and stripes occupy the last six layers. For the colors shown, pause after Z = 115.0 mm and change to a contrasting PETG before layer 576 at Z = 115.2 mm. Check the preview if you change layer height. A single color also works.
+**Optional two-tone lettering.** The raised script and stripes occupy the last six layers. For the colors shown, pause after Z = 108.0 mm and change to a contrasting PETG before layer 541 at Z = 108.2 mm. Check the preview if you change layer height. A single color also works.
+
+## Weight and load comparison
+
+The original [37e8aae design](https://github.com/ohadbenita/homeassistant/tree/37e8aae/hardware/levo-charger-mount) sliced at 442 g and 16 h 31 min. With the same print settings, this revision saves **75 g and 2 h 34 min**. It opens up the backplate, shelf and coil saddles, widens the support ribs from 12 to 15 mm and adds material around the screws. The plug forks sit 8 mm closer to the wall. The flat winding depth at each saddle crown is 41 mm, down from 45 mm. The charger seat, slot widths and drilling pattern are unchanged.
+
+The optional [static comparison](check_load.py) applies 10 N downward across the whole mount, with 2 N per charger foot and 0.5 N each per coil and plug. It models a symmetric half with the rear face fixed within 6 mm of the screw centers. Both versions use the same assumed uniform solid material (elastic modulus 1,500 MPa, Poisson ratio 0.35). The raised lettering is excluded.
+
+| Maximum mesh size | Design | Front foot motion | Plug motion | Peak von Mises stress |
+| --- | --- | --- | --- | --- |
+| 2.5 mm | Original | 0.0115 mm | 0.0832 mm | 0.269 MPa |
+| 2.5 mm | Revised | 0.0067 mm | 0.0302 mm | 0.244 MPa |
+| 2 mm | Original | 0.0121 mm | 0.0957 mm | 0.251 MPa |
+| 2 mm | Revised | 0.0070 mm | 0.0322 mm | 0.197 MPa |
+
+Both mesh sizes predict less flex under this load. The table shows one run. Meshing can vary slightly between runs, and local stress peaks vary with mesh size. The calculation omits print layers, infill, long-term creep, impact, cable pulls, self-weight and anchor behavior. It cannot establish a breaking load or certify equal printed strength.
 
 ## Install
 
@@ -47,3 +62,17 @@ python check_fit.py
 ```
 
 The generator writes both STLs and the STEP file. The 3MF projects, template and renders are separate snapshots. Refresh these and recheck dimensions, screw access and layer heights if the geometry changes.
+
+To repeat the optional comparison, run the following from this directory in the Git checkout. Keep the earlier design in a temporary directory.
+
+```sh
+python -m pip install gmsh==5.0.0 scikit-fem==12.0.2 cvxopt==1.3.3
+original=$(mktemp -d)
+git show 37e8aae:hardware/levo-charger-mount/mount.py > "$original/mount.py"
+cp lettering.py check_load.py "$original/"
+for size in 2.5 2
+do
+    python "$original/check_load.py" --size "$size"
+    python check_load.py --size "$size"
+done
+```

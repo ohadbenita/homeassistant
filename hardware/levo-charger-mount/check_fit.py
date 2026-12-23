@@ -35,20 +35,22 @@ def check_mount():
 
     # Test positive material intersections as well as clearances.
     check("backplate", box([0, 19, 3], [5, 5, 4]), contact=True)
-    check("charger insertion", box([0, 51.5, 48], [179, 100, 80]))
+    check("charger insertion", box([0, 51.5, 50], [179, 100, 80]))
     for sign in (-1, 1):
         for x in (78, 81):
-            for z in (17, 79):
+            for z in (19, 81):
                 check("foot clearance", cylinder([sign * x, 1.2, z], 5, 2.4, 1))
                 check("foot support", cylinder([sign * x, -0.3, z], 5, 0.5, 1), contact=True)
-        check("cable exit", box([112 * sign, 20, 48], [52, 25, 28]))
+        check("cable exit", box([112 * sign, 20, 50], [52, 25, 28]))
         for y in (23, -54):
             check("screw", cylinder([73 * sign, y, 2], 2.1, 20))
-            check("driver", cylinder([73 * sign, y, 68], 7.5, 123))
+            start = 8 if y > 0 else 6
+            check("driver", cylinder([73 * sign, y, start + 62], 7.5, 124))
+            check("screw seat", cylinder([73 * sign, y, 1], 6, 1), contact=True)
         x = 51 * sign
-        check("lead insertion", box([x, -96, 109], [8, 42, 40]))
-        check("plug", cylinder([x, -57, 89], 15, 55, 1))
-        check("coil", box([x, -87, 28], [10, 9, 40]))
+        check("lead insertion", box([x, -96, 101], [8, 42, 40]))
+        check("plug", cylinder([x, -57, 81], 15, 55, 1))
+        check("coil", box([x, -87, 27], [10, 9, 40]))
 
 
 if __name__ == "__main__":

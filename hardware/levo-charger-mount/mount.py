@@ -11,7 +11,10 @@ OUT = Path(__file__).parent
 LENGTH, WIDTH = 184, 84  # clear space between stops
 SLOT = 10  # cable diameter clearance, smaller than the plug shoulder
 BACK = 6
-SCREWS = [(x, y) for x in (-73, 73) for y in (-54, 23)]
+SEAT = 8  # front of the reinforced upper screw pads
+FACE = SEAT + WIDTH + 16
+SCREW_X = 73
+TOP, BOTTOM = 23, -54
 HOOKS = (-51, 51)
 
 
@@ -31,16 +34,32 @@ def side(x, width, profile):
 
 def plate():
     w = LENGTH + 10
-    p = block(-w / 2, -141, 0, w, 176, BACK).edges("|Z").fillet(15)
-    window = block(-46, -75, -1, 92, 55, BACK + 2).edges("|Z").fillet(15)
-    p = p.cut(window).faces(">Z").edges().fillet(1.2)
-    return p.faces(">Z").workplane().pushPoints(SCREWS).cskHole(5, 10, 90)
+    p = block(-w / 2, -131, 0, w, 166, BACK).edges("|Z").fillet(15)
+    # Leave a full-depth frame around the attachment points.
+    window = block(-58, -78, -1, 116, 95, BACK + 2).edges("|Z").fillet(17)
+    notch = block(-14, -145, -1, 28, 52, BACK + 2).edges("|Z").fillet(13)
+    p = p.cut(window).cut(notch).faces(">Z").edges().fillet(1.2)
+    p = (
+        p.faces(">Z")
+        .workplane()
+        .pushPoints([(-SCREW_X, BOTTOM), (SCREW_X, BOTTOM)])
+        .cskHole(5, 10, 90)
+    )
+    # Pads behind the shelf spread the load around the upper screw holes.
+    pad = block(61, -5, 4, 29, 38, SEAT - 4).edges("|Z").fillet(9)
+    pad = pad.faces(">Z").edges().fillet(1.2)
+    p = p.union(pad).union(pad.mirror("YZ"))
+    p = p.faces(">Z").workplane().pushPoints([(-SCREW_X, TOP), (SCREW_X, TOP)]).cskHole(5, 10, 90)
+    # Tie each hanger to the lower screw while keeping the driver path clear.
+    brace = block(59, -108, 4, 29, 72, 8).edges("|Z").fillet(10)
+    brace = brace.cut(cq.Workplane("XY").center(SCREW_X, BOTTOM).circle(9).extrude(15))
+    brace = brace.faces(">Z").edges().fillet(1.2)
+    return p.union(brace).union(brace.mirror("YZ"))
 
 
 def shelf():
     # A V-shaped cutout joins the two rails gradually when printed back down.
-    end, front = LENGTH / 2, BACK + WIDTH
-    tip = front + 25
+    end, front = LENGTH / 2, SEAT + WIDTH
     rail = side(
         -end - 5,
         LENGTH + 10,
@@ -48,58 +67,69 @@ def shelf():
             (3, -8),
             (front, -8),
             (front + 7, -15),
-            (tip, -15),
-            (tip, 12),
+            (FACE, -15),
+            (FACE, 12),
             (front + 12, 12),
             (front, 0),
             (3, 0),
         ],
     )
-    rail = rail.edges(">Z and |Y").fillet(7)
+    rail = rail.edges(">Z and |Y").fillet(3)
     window = (
         cq.Workplane("XZ", origin=(0, 15, 0))
-        .polyline([(-37, 0), (-37, front - 47), (0, front - 8), (37, front - 47), (37, 0)])
+        .polyline([(-61, 0), (-61, front - 73), (0, front - 8), (61, front - 73), (61, 0)])
         .close()
         .extrude(36)
     )
     rail = rail.cut(window)
     rear = side(end, 5, [(3, -1), (29, -1), (24, 10), (3, 10)])
-    nose = side(end, 5, [(front - 25, -1), (front - 14, 10), (front + 16, 10), (front + 16, -1)])
-    rib = side(end - 24, 12, [(3, -7), (front - 5, -7), (front - 13, -12), (3, -37)])
+    nose = side(
+        end, 5, [(front - 25, -1), (front - 14, 10), (front + 11.5, 10), (front + 11.5, -1)]
+    )
+    rib = side(end - 25, 15, [(3, -7), (front - 3, -7), (front - 10, -14), (3, -44)])
     stops = rear.union(nose).union(rib)
     return rail.union(stops).union(stops.mirror("YZ")).edges().fillet(1.4)
 
 
 def hanger():
     # The curved crown carries the coil. A 45 degree flare retains it.
-    base = cq.Workplane("XY", origin=(0, -129, 3)).circle(36).extrude(48)
-    flare = cq.Solid.makeCone(36, 51, 15, (0, -129, 51))
-    rim = cq.Workplane("XY", origin=(0, -129, 66)).circle(51).extrude(5)
-    clip = block(-34, -128, 0, 68, 60, 85).edges("|Z and <Y").fillet(7)
+    base = cq.Workplane("XY", origin=(0, -129, 3)).circle(36).extrude(44)
+    flare = cq.Solid.makeCone(36, 48, 12, (0, -129, 47))
+    rim = cq.Workplane("XY", origin=(0, -129, 59)).circle(48).extrude(4)
+    clip = block(-30, -130, 0, 60, 60, 85).edges("|Z and <Y").fillet(7)
     body = base.union(flare).union(rim).intersect(clip)
-    opening = block(-19, -120, 0, 38, 12, 82).edges("|Z").fillet(5.9)
-    body = body.cut(opening).edges().fillet(1.6)
-    # Drop the bare lead in from the front. The shoulder rests on both prongs.
-    fork = side(-19, 38, [(68, -101), (115, -101), (115, -81), (111, -81), (107, -85), (68, -85)])
+    body = body.edges().fillet(1.6)
+    # Slide the insulated cable in from the front. The shoulder rests on both prongs.
+    fork = side(-19, 38, [(60, -101), (107, -101), (107, -81), (103, -81), (99, -85), (60, -85)])
     slot = (
-        cq.Workplane("XZ", origin=(0, -72, 86))
+        cq.Workplane("XZ", origin=(0, -72, 78))
         .circle(SLOT / 2)
         .extrude(36)
-        .union(block(-SLOT / 2, -108, 86, SLOT, 36, 30))
+        .union(block(-SLOT / 2, -108, 78, SLOT, 36, 30))
     )
     fork = fork.cut(slot).edges("|Y and >Z").fillet(3).edges().fillet(1.3)
     return body.union(fork)
 
 
-def mount():
+def structure():
     rail, hook = shelf(), hanger()
     part = plate().union(rail)
     for x in HOOKS:
         part = part.union(hook.translate((x, 0, 0)))
+    # Carry the opening through the plate, with a concentric arch under each coil.
+    for x in HOOKS:
+        arch = cq.Workplane("XY", origin=(x, -129, -1)).circle(28).extrude(66)
+        flat = block(x - 30, -124, -1, 60, 27, 66)
+        opening = arch.intersect(flat).edges("|Z").fillet(5)
+        part = part.cut(opening)
+    return part
+
+
+def mount():
+    part = structure()
     # Put the entire relief above the tops of both forks for a single color change.
-    face = BACK + WIDTH + 25
     for shape in lettering().geoms:
-        logo = cq.Workplane("XY", origin=(0, 0, face - 0.3))
+        logo = cq.Workplane("XY", origin=(0, 0, FACE - 0.3))
         for ring in [shape.exterior, *shape.interiors]:
             logo = logo.polyline(list(ring.coords)[:-1]).close()
         part = part.union(logo.extrude(1.5))
