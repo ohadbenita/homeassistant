@@ -202,6 +202,28 @@ automation:
                     caption: "Print complete: {{ states('sensor.creality_ender_v3_ke_filename') }}"
                 - stop: Snapshot sent
 
+  - alias: "Alert when 3D print progress drops to zero before completion"
+    id: 3d_print_progress_reset_alert
+    initial_state: true
+    trigger:
+      - platform: state
+        entity_id: sensor.creality_ender_v3_ke_progress
+        to: null
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.from_state is not none and trigger.to_state is not none
+             and 0 < (trigger.from_state.state | float(0)) < 100
+             and (trigger.to_state.state | float(none)) == 0 }}
+    action:
+      - action: notify.send_message
+        data:
+          entity_id: notify.telegram_bot_659000495_155103022
+          message: >-
+            3D print progress dropped from {{ trigger.from_state.state }}% to 0%
+            before reaching 100%. Please check the printer.
+            Printer state: {{ states('sensor.creality_ender_v3_ke_current_print_state') }}.
+
   - alias: "Send picture once printing is in error"
     id: 3d_printer_send_snapshot_when_in_error
     initial_state: true
