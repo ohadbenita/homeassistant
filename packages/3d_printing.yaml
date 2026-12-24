@@ -214,13 +214,18 @@ automation:
         value_template: >-
           {{ trigger.from_state is not none and trigger.to_state is not none
              and 0 < (trigger.from_state.state | float(0)) < 100
-             and (trigger.to_state.state | float(none)) == 0 }}
+             and (trigger.to_state.state in ['unknown', 'unavailable']
+                  or trigger.to_state.state | float(none) == 0) }}
     action:
+      # Moonraker can go unavailable before returning in standby at zero.
+      - wait_template: "{{ is_number(states('sensor.creality_ender_v3_ke_progress')) }}"
+      - condition: template
+        value_template: "{{ states('sensor.creality_ender_v3_ke_progress') | float(none) == 0 }}"
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
           message: >-
-            3D print progress dropped from {{ trigger.from_state.state }}% to 0%
+            3D print progress dropped from {{ trigger.from_state.state | float | round(2) }}% to 0%
             before reaching 100%. Please check the printer.
             Printer state: {{ states('sensor.creality_ender_v3_ke_current_print_state') }}.
 
