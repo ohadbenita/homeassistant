@@ -1,0 +1,109 @@
+---
+# Both helpers default to off on first install and restore their last value.
+input_boolean:
+  study_nuc_auto_power:
+    name: Study NUC automatic power
+    icon: mdi:power-settings
+  study_nuc_keep_awake:
+    name: Keep study NUC awake
+    icon: mdi:sleep-off
+
+shell_command:
+  study_nuc_power: >-
+    ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=5
+    -o HostKeyAlgorithms=ssh-ed25519 -o StrictHostKeyChecking=yes
+    -o UserKnownHostsFile=/config/.storage/study-nuc-power/known_hosts
+    -i /config/.storage/study-nuc-power/relay_key ohadbenita@192.168.1.167
+    {{ operation if operation in ['wake', 'camera', 'observer', 'inference', 'check', 'idle', 'outlet-off'] else 'invalid' }}
+
+automation:
+  - alias: Wake study NUC for the printer
+    id: study_nuc_wake_for_printer
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id:
+          - switch.weto_03
+          - input_boolean.study_nuc_auto_power
+          - input_boolean.study_nuc_keep_awake
+        to: "on"
+      - platform: state
+        entity_id: sensor.creality_ender_v3_ke_current_print_state
+        to:
+          - printing
+          - paused
+      - platform: homeassistant
+        event: start
+    condition:
+      - condition: template
+        value_template: >-
+          {{ is_state('input_boolean.study_nuc_keep_awake', 'on') or
+             (is_state('input_boolean.study_nuc_auto_power', 'on') and
+              (is_state('switch.weto_03', 'on') or
+               states('sensor.creality_ender_v3_ke_current_print_state') in ['printing', 'paused'])) }}
+    action:
+      - repeat:
+          count: 4
+          sequence:
+            - action: shell_command.study_nuc_power
+              data:
+                operation: wake
+              continue_on_error: true
+            - delay: "00:00:30"
+            - action: shell_command.study_nuc_power
+              data:
+                operation: >-
+                  {{ 'inference' if is_state('sensor.creality_ender_v3_ke_current_print_state', 'printing')
+                     else 'observer' if is_state('switch.weto_03', 'on') else 'camera' }}
+              response_variable: probe
+              continue_on_error: true
+            - if:
+                - condition: template
+                  value_template: "{{ probe is defined and probe.returncode | default(1) == 0 }}"
+              then:
+                - stop: Study NUC is ready
+      - action: telegram_bot.send_message
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          message: "Study NUC camera or print observer is unavailable after four wake attempts. Check the NUC and Ethernet cable."
+
+  - alias: Shut down study NUC after printing
+    id: study_nuc_shutdown_after_print
+    mode: restart
+    trigger:
+      # Any new print, pause, or override cancels the pending countdown.
+      - platform: state
+        entity_id:
+          - sensor.creality_ender_v3_ke_current_print_state
+          - switch.weto_03
+          - input_boolean.study_nuc_keep_awake
+          - input_boolean.study_nuc_auto_power
+        to: null
+    action:
+      - condition: state
+        entity_id: input_boolean.study_nuc_auto_power
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.study_nuc_keep_awake
+        state: "off"
+      - condition: template
+        value_template: >-
+          {% set state = states('sensor.creality_ender_v3_ke_current_print_state') %}
+          {{ state in ['complete', 'cancelled', 'standby'] or
+             (is_state('switch.weto_03', 'off') and state in ['unknown', 'unavailable']) }}
+      - delay: "00:10:00"
+      - action: shell_command.study_nuc_power
+        data:
+          operation: "{{ 'outlet-off' if is_state('switch.weto_03', 'off') else 'idle' }}"
+        response_variable: result
+        continue_on_error: true
+      - if:
+          - condition: template
+            value_template: "{{ result is not defined or result.returncode | default(1) != 0 }}"
+        then:
+          - action: telegram_bot.send_message
+            data:
+              chat_id: !secret telegram_homeassistant_notifications_chat_id
+              parse_mode: plain_text
+              message: "Study NUC shutdown was not confirmed. Check the active print, timelapse and wired wake settings."
