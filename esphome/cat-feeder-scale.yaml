@@ -41,28 +41,28 @@ sensor:
 
   - platform: copy
     source_id: hx711_raw
+    id: food_weight
     name: "Cat Feeder Weight"
     unit_of_measurement: "g"
     accuracy_decimals: 0
     filters:
-      # 2026-12-25: estimated food only, 15% before refill and 1.5 kg full.
+      # 2026-12-25: full estimated at 1500 g (546646 counts).
+      # 1 kg test: mean of 22516 counts added and 22218 removed.
       - calibrate_linear:
-          - 538869 -> 225
+          - 524279 -> 500
           - 546646 -> 1500
       - clamp:
           min_value: 0
       - delta: 2.0
 
   - platform: copy
-    source_id: hx711_raw
+    source_id: food_weight
     name: "Cat Feeder Food Level"
     unit_of_measurement: "%"
     accuracy_decimals: 0
     icon: mdi:food
     filters:
-      - calibrate_linear:
-          - 538869 -> 15
-          - 546646 -> 100
+      - multiply: 0.0666666667  # 100% at 1500 g
       - clamp:
           min_value: 0
           max_value: 100
