@@ -42,3 +42,13 @@ When a card references a new entity, add its template/helper to the owning YAML 
 The Overview dashboard's [3D printing view](https://hass.benita.click/lovelace/3d-printing) uses the Study Room Generic Camera entity `camera.study_room_study_nuc_creality_nebula`. Its stream source is `rtsp://192.168.1.77:8554/nebula` with TCP transport. The NUC allows the Home Assistant host to reach this endpoint. Use the HA camera card for authenticated playback. The [NUC dashboard](http://192.168.1.77:1984/print.html) and [timelapses](http://192.168.1.77:1984/clips/) open directly on the home LAN.
 
 The [3D printing package](../packages/3d_printing.yaml) reads one observer response every ten seconds. It supplies `sensor.print_observer_last_check`, `sensor.print_failure_score`, `sensor.print_timelapse_frames` and `binary_sensor.print_review_needed`. The percentage is the model score, not a calibrated probability. A review requires three consecutive scores of at least 90%. Scores and review status are unavailable outside printing or when stale. These entities do not control the printer.
+
+### Telegram print review
+
+The [review automation](../packages/print_ai_telegram.yaml) sends the existing Home Assistant Notifications group a live camera link and action buttons on a new review warning. It uploads the current job's latest review MP4 separately. A failed upload does not disable controls. The NUC samples every ten seconds and keeps up to 60 frames or 6 MB for the alert.
+
+Only the Telegram user in local secret `print_telegram_owner_id` can act, in the group configured by `telegram_homeassistant_notifications_chat_id`. Use a numeric Telegram user ID, never a display name. The first choice expires after five minutes. A separate confirmation expires after 30 seconds. Dismiss, Keep printing, stale data, changed jobs, expired buttons and automation reloads do not send printer commands.
+
+- **Stop print** presses Moonraker's normal Cancel Print button and leaves power connected.
+- **Cut power** turns off only `switch.weto_03`. This interrupts cooling and should be reserved for when cutting power is necessary.
+- A warning alone never changes printer state. The follow-up reports whether the requested state was observed.
