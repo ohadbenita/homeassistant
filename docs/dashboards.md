@@ -36,3 +36,9 @@ Dashboard cards are UI-managed, but their data sources belong in packages:
 - [Dashboard package](../packages/dashboard.yaml): shared time-of-day template sensor only; it does not define dashboard layouts.
 
 When a card references a new entity, add its template/helper to the owning YAML package and keep the live dashboard reference in sync. Check **Settings → Dashboards** for other dashboards and views; do not infer dashboard locations from package filenames.
+
+## Study NUC and 3D printing
+
+The Overview dashboard's [3D printing view](https://hass.benita.click/lovelace/3d-printing) uses the Study Room Generic Camera entity `camera.study_room_study_nuc_creality_nebula`. Its stream source is `rtsp://192.168.1.77:8554/nebula` with TCP transport. The NUC allows the Home Assistant host to reach this endpoint. Use the HA camera card for authenticated playback. The [NUC dashboard](http://192.168.1.77:1984/print.html) and [timelapses](http://192.168.1.77:1984/clips/) open directly on the home LAN.
+
+The [3D printing package](../packages/3d_printing.yaml) reads one observer response every ten seconds. It supplies `sensor.print_observer_last_check`, `sensor.print_failure_score`, `sensor.print_timelapse_frames` and `binary_sensor.print_review_needed`. The percentage is the model score, not a calibrated probability. A review requires three consecutive scores of at least 90%. Scores and review status are unavailable outside printing or when stale. These entities do not control the printer.
