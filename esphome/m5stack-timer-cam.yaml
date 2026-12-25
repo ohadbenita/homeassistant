@@ -1,0 +1,239 @@
+---
+esp32:
+  board: m5stack-timer-cam
+
+external_components:
+  # - source: github://TomG736/esphome-BM8563
+  #   components: [bm8563]
+  - source:
+      type: local
+      path: components/
+    components: [bm8563]
+
+wifi:
+  ssid: !secret wifi_iot_ssid
+  password: !secret wifi_password
+  reboot_timeout: 300s               # ESPHome website says that it can have problems with this
+  power_save_mode: none
+  # fast_connect: on
+
+captive_portal:
+
+i2c:
+  - id: i2c_rtc
+    sda: GPIO12
+    scl: GPIO14
+    scan: true
+  - id: i2c_camera
+    sda: GPIO25
+    scl: GPIO23
+
+bm8563:
+  i2c_id: i2c_rtc
+  id: rtc_time
+
+deep_sleep:
+# The way deep sleep works on this device:
+# Usually the deep sleep state is a state of the CPU so the CPU is responsible for waking itself up.
+# However that's not how it works on this device.
+# GPIO33 and the IRQ line of the BM8563 chip are used to connect/disconnect the battery from the main CPU
+# When the device goes to deep sleep the CPU drops the state of GPIO33 to 0 causing the battery to get
+# disconnected from the CPU, however the BM8563 chip remains powered all the time.
+# When the alarm on the BM8563 is triggered the IRQ state goes to on and the battery is reconnected to the CPU causing it to
+# start working again and run the program.
+# When connected to the main power the battery doesn't affect the CPU so it just stays powered all the time, which means the
+# deep sleep can function normally and be woken up by the CPU itself
+# Note that this implementation  means that the device doesn't wake up after OTA firware update and has to be manually turned on
+
+ota:
+  password: !secret device_password
+  platform: esphome
+
+logger:
+  level: VERBOSE
+  # baud_rate: 0   # disables logging to the serial UART (as we are using it for other things)
+
+psram:
+
+
+esp32_camera:
+  name: camera-m5
+  external_clock:
+    pin: GPIO27
+    frequency: 20MHz
+  i2c_id: i2c_camera
+  # i2c_pins:
+  #   sda: GPIO25
+  #   scl: GPIO23
+  data_pins: [GPIO32, GPIO35, GPIO34, GPIO5, GPIO39, GPIO18, GPIO36, GPIO19]
+  vsync_pin: GPIO22
+  href_pin: GPIO26
+  pixel_clock_pin: GPIO21
+  reset_pin: GPIO15
+  resolution: QXGA
+  jpeg_quality: 10
+  max_framerate: 8 fps
+  idle_framerate: 0 fps
+  horizontal_mirror: false
+  wb_mode: sunny
+  # # aec_mode: auto
+  # # ae_level: -2
+  # aec_mode: manual
+  # aec_value: 200
+  # # contrast: 0
+  # # brightness: 0
+  # agc_mode: manual
+  # agc_value: 0
+
+esp32_camera_web_server:
+  - port: 8080
+    mode: stream
+  - port: 8081
+    mode: snapshot
+
+esphome:
+  name: gas-cam
+  friendly_name: Gas Monitoring Camera
+  platformio_options:
+    upload_speed: 115200
+
+  on_boot:
+    then:
+      # read the RTC time once when the system boots
+      - output.turn_on: use_battery
+      - logger.log: Finshed boot or woke up
+      - script.execute: deadman_switch
+      - lambda: |-
+          id(rtc_time).read_time();
+      # - pcf8563.read_time:
+      #     id: pcf8563_time
+      - light.turn_on:
+          id: camera_led
+          effect: pulse_led
+
+time:
+  - id: homeassistant_time
+    platform: homeassistant
+    on_time_sync:
+      then:
+        - logger.log: Home Assistant time synced, setting RTC time
+        - lambda: |-
+            id(rtc_time).write_time();
+        - delay: 3s   # This delay is critical because without it the first ready event is not sent
+        - script.execute: send_ready_event
+  # - id: sntp_time
+  #   platform: sntp
+  #   timezone: Asia/Jerusalem
+
+api:
+  reboot_timeout: 5min
+  # on_client_connected:
+  #   - logger.log: Home Assistant connected we can start our work
+  #   - delay: 5s
+  #   - lambda: |-
+  #       ESP_LOGD("on_client_connected", "Forcing battery sensor publish with value %f", id(battery_voltage).state);
+  #       id(battery_voltage).publish_state(id(battery_voltage).raw_state);
+  #   # The rest of the steps will continue after the time is synced with Home Assistant
+
+  actions:
+    - action: hibernate
+      # see explanation above
+      variables:
+        duration: int
+        wakeup: string
+      then:
+        - logger.log: Going into hibernation
+        - homeassistant.event:
+            event: esphome.gas_cam_event
+            data:
+              event: hibernate
+              duration: !lambda 'return duration;'
+              wakeup: !lambda 'return wakeup;'
+        - script.stop: deadman_switch
+        - lambda: |-
+            // This wake up from sleep mechanism is only relevant when the device is on battery power
+            id(rtc_time).clearIRQ();
+            id(rtc_time).SetAlarmIRQ(wakeup);
+            ESP_LOGD("Action hibernate", "Set bm8563 wakeup time to %s", wakeup.c_str());
+        - deep_sleep.enter:
+            # Ths duration is only relevant when connected to power, not when running on battery
+            sleep_duration: !lambda 'return duration*1000;'
+
+script:
+
+  # Send the ready event in a loop, just in case appdaemon was down or something like that
+
+  - id: send_ready_event
+    mode: restart
+    then:
+      - logger.log: Sending ready event to Home Assistant
+      - homeassistant.event:
+          event: esphome.gas_cam_event
+          data:
+            event: ready
+      - delay: 30s
+      - script.execute: send_ready_event
+
+  - id: deadman_switch
+    mode: restart
+    then:
+      - logger.log: Waiting for image request
+      - delay: 180s
+      - logger.log: Didn't get an image request on time - going to sleep
+      - homeassistant.event:
+          event: esphome.gas_cam_event
+          data:
+            event: no_image_request
+      - lambda: |-
+          // This wake up from sleep mechanism is only relevant when the device is on battery power
+          id(rtc_time).clearIRQ();
+          id(rtc_time).SetAlarmIRQ(3600);
+      - deep_sleep.enter:
+          # Ths duration is only relevant when connected to power, not when running on battery
+          sleep_duration: 3600s
+
+# binary_sensor:
+#     platform: gpio
+#     pin: GPIO37
+#     name: "Camera button"
+
+light:
+  platform: binary
+  name: "Camera LED"
+  id: camera_led
+  output: camera_led_gpio
+  # internal: true
+  effects:
+    - strobe:
+        name: pulse_led
+        colors:
+          - state: true
+            duration: 500ms
+          - state: false
+            duration: 500ms
+
+output:
+  - id: camera_led_gpio
+    platform: gpio
+    pin: GPIO2
+
+  - id: use_battery
+    platform: gpio
+    pin: GPIO33
+
+# switch:
+#     platform: gpio
+#     pin: GPIO33
+#     name: "Camera Bat On"
+#     restore_mode: ALWAYS_ON
+
+sensor:
+  - id: battery_voltage
+    platform: adc
+    pin: GPIO38
+    name: "Battery Voltage"
+    update_interval: 10s
+    attenuation: auto
+    accuracy_decimals: 2
+    filters:
+      multiply: 1.5

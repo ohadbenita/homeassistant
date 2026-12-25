@@ -1,0 +1,38 @@
+---
+esphome:
+  name: breaker-panel-led
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret dishwasher_led_api_key
+
+ota:
+  platform: esphome
+
+wifi:
+  ssid: !secret dishwasher_led_wifi_ssid
+  password: !secret dishwasher_led_wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: !secret dishwasher_led_fallback_ssid
+    password: !secret dishwasher_led_fallback_password
+
+captive_portal:
+
+light:
+  - platform: fastled_clockless
+    rgb_order: GRB
+    chipset: WS2812B
+    pin: GPIO18
+    num_leds: 60
+    name: "Breaker Panel LED"

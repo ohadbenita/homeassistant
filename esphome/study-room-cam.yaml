@@ -1,0 +1,64 @@
+---
+esphome:
+  name: study-room-cam
+  friendly_name: Study room camera
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret study_room_cam_api_key
+
+ota:
+  - platform: esphome
+    password: !secret study_room_cam_ota_password
+
+wifi:
+  ssid: !secret study_room_cam_wifi_ssid
+  password: !secret study_room_cam_wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: !secret study_room_cam_fallback_ssid
+    password: !secret study_room_cam_fallback_password
+
+captive_portal:
+
+psram:
+
+
+esp32_camera:
+  name: study-room-esp32-cam
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_pins:
+    sda: GPIO26
+    scl: GPIO27
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  max_framerate: 25 fps
+  idle_framerate: 0.05 fps
+  resolution: 1024x768
+  jpeg_quality: 6
+
+output:
+  - platform: ledc
+    pin: GPIO4
+    id: gpio_4
+    channel: 2
+
+light:
+  - platform: monochromatic
+    output: gpio_4
+    name: study-room-esp32-cam-light

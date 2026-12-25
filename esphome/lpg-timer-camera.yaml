@@ -1,0 +1,215 @@
+---
+# /config/lpg-timer-camera.yaml
+substitutions:
+  name: lpg-timercamera
+  friendly_name: LPG TimerCamera
+  deadman_seconds: "180"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  platformio_options:
+    upload_speed: 115200
+
+  on_boot:
+    then:
+      - output.turn_on: use_battery
+      - logger.log: "[BOOT] woke up / powering battery domain"
+      - lambda: |-
+          // Read RTC once for visibility in logs
+          id(rtc_time).read_time();
+      - script.execute: deadman_switch
+
+esp32:
+  board: m5stack-timer-cam
+  framework:
+    type: arduino
+
+psram:
+  mode: quad
+  speed: 80MHz
+
+external_components:
+  - source:
+      type: local
+      path: components/
+    components: [bm8563]
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 300s
+  power_save_mode: none
+  ap:
+    ssid: !secret lpg_timer_camera_fallback_ssid
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+ota:
+  platform: esphome
+  password: !secret esphome_api_key
+
+api:
+  reboot_timeout: 5min
+  encryption:
+    key: !secret esphome_api_key
+
+  actions:
+    - action: hibernate
+      variables:
+        duration: int
+        wakeup: string
+      then:
+        - logger.log: "[HIBERNATE] requested by HA"
+        - homeassistant.event:
+            event: esphome.lpg_cam_event
+            data:
+              event: hibernate
+              duration: !lambda 'return duration;'
+              wakeup: !lambda 'return wakeup;'
+
+        - script.stop: deadman_switch
+
+        - logger.log: "[HIBERNATE] programming RTC alarm"
+        - lambda: |-
+            id(rtc_time).clearIRQ();
+            id(rtc_time).SetAlarmIRQ(wakeup);
+            ESP_LOGI("lpg", "[HIBERNATE] alarm programmed -> %s", wakeup.c_str());
+
+        # Critical: release GPIO33 so battery domain can be disconnected on sleep
+        - output.turn_off: use_battery
+        - delay: 200ms
+
+        - logger.log: "[HIBERNATE] entering deep sleep (BM8563 is wake source on battery)"
+        - deep_sleep.enter:
+            # On USB, ESP32 timer wakes after duration.
+            # On battery, BM8563 IRQ will cold-boot the device.
+            sleep_duration: !lambda 'return duration * 1000;'
+
+i2c:
+  - id: i2c_rtc
+    sda: GPIO12
+    scl: GPIO14
+    scan: true
+  - id: i2c_camera
+    sda: GPIO25
+    scl: GPIO23
+
+bm8563:
+  id: rtc_time
+  i2c_id: i2c_rtc
+
+deep_sleep:
+
+time:
+  - id: homeassistant_time
+    platform: homeassistant
+    timezone: "Asia/Jerusalem"
+    on_time_sync:
+      then:
+        - logger.log: "[TIME] synced from HA -> writing RTC"
+        - lambda: |-
+            id(rtc_time).write_time();
+        - delay: 3s
+        - logger.log: "[TIME] delay done; starting ready loop"
+        - script.execute: send_ready_event
+
+text_sensor:
+  - platform: template
+    name: "${friendly_name} State"
+    id: snapshot_state
+    update_interval: never
+
+esp32_camera:
+  name: "${friendly_name} Camera"
+  i2c_id: i2c_camera
+  external_clock:
+    pin: GPIO27
+    frequency: 20MHz
+  data_pins: [GPIO32, GPIO35, GPIO34, GPIO5, GPIO39, GPIO18, GPIO36, GPIO19]
+  vsync_pin: GPIO22
+  href_pin: GPIO26
+  pixel_clock_pin: GPIO21
+  reset_pin: GPIO15
+  resolution: QXGA
+  jpeg_quality: 10
+  max_framerate: 8 fps
+  idle_framerate: 0 fps
+  wb_mode: sunny
+
+esp32_camera_web_server:
+  - port: 8080
+    mode: stream
+  - port: 8081
+    mode: snapshot
+
+output:
+  - id: camera_led_gpio
+    platform: gpio
+    pin: GPIO2
+
+  - id: use_battery
+    platform: gpio
+    pin: GPIO33
+
+light:
+  - platform: binary
+    name: "Camera LED"
+    id: camera_led
+    output: camera_led_gpio
+    effects:
+      - strobe:
+          name: pulse_led
+          colors:
+            - state: true
+              duration: 500ms
+            - state: false
+              duration: 500ms
+
+sensor:
+  - platform: adc
+    pin: GPIO38
+    name: "Battery Voltage"
+    id: battery_voltage
+    update_interval: 10s
+    attenuation: auto
+    accuracy_decimals: 2
+    filters:
+      - multiply: 1.5
+
+script:
+  - id: send_ready_event
+    mode: restart
+    then:
+      - logger.log: "[READY] camera ready"
+      - lambda: |-
+          id(snapshot_state).publish_state("awake_ready_for_snapshot");
+      - homeassistant.event:
+          event: esphome.lpg_cam_event
+          data:
+            event: ready
+      - delay: 30s
+      - script.execute: send_ready_event
+
+  - id: deadman_switch
+    mode: restart
+    then:
+      - logger.log: "[DEADMAN] waiting for hibernate request"
+      - delay: !lambda "return atoi(\"${deadman_seconds}\") * 1000;"
+      - logger.log: "[DEADMAN] no hibernate received -> scheduling fallback and sleeping 1h"
+      - homeassistant.event:
+          event: esphome.lpg_cam_event
+          data:
+            event: no_image_request
+      - lambda: |-
+          id(rtc_time).clearIRQ();
+          id(rtc_time).SetAlarmIRQ(3600);
+          ESP_LOGI("lpg", "[DEADMAN] fallback alarm set -> 3600s from now");
+      - output.turn_off: use_battery
+      - delay: 200ms
+      - deep_sleep.enter:
+          sleep_duration: 3600s
