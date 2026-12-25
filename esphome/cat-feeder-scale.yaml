@@ -46,11 +46,11 @@ sensor:
     unit_of_measurement: "g"
     accuracy_decimals: 0
     filters:
-      # 2026-12-25: full estimated at 1500 g (546646 counts).
-      # 1 kg test: mean of 22516 counts added and 22218 removed.
+      # 2026-12-25: lid on, first empty, then 1242 g of weighed food.
+      # Recheck after handling: the same load gave different readings.
       - calibrate_linear:
-          - 524279 -> 500
-          - 546646 -> 1500
+          - 540163 -> 0
+          - 573588 -> 1242
       - clamp:
           min_value: 0
       - delta: 2.0
