@@ -40,7 +40,6 @@ rest:
         json_attributes:
           - state
           - clip
-          - review_clip
       - name: Print failure score
         unique_id: study_nuc_print_failure_score
         icon: mdi:brain

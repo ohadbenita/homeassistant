@@ -1,4 +1,9 @@
 ---
+rest_command:
+  print_review_status:
+    url: "http://192.168.1.77:1984/clips/status.json"
+    timeout: 5
+
 automation:
   - alias: "Review possible print failures in Telegram"
     id: study_nuc_print_ai_telegram_review
@@ -41,9 +46,17 @@ automation:
             - "Dismiss:/pc_dismiss_{{ ticket }}"
       - parallel:
           - sequence:
+              # Check the file for this job independently of the cached REST sensor.
+              - action: rest_command.print_review_status
+                response_variable: observer
+                continue_on_error: true
               - if:
                   - condition: template
-                    value_template: "{{ state_attr('sensor.print_observer_last_check', 'review_clip') == true }}"
+                    value_template: >-
+                      {{ observer is defined and observer is mapping and observer.status == 200
+                         and observer.content is mapping and observer.content.get('clip') == clip
+                         and observer.content.get('review_clip') is true
+                         and (as_timestamp(now()) - as_timestamp(observer.content.get('updated'), 0)) | abs < 45 }}
                 then:
                   - action: telegram_bot.send_video
                     continue_on_error: true
