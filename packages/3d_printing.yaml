@@ -27,6 +27,49 @@ sensor:
     end: "{{ now() }}"
 
 
+# Read all local model values from the same observation.
+rest:
+  - resource: http://192.168.1.77:1984/clips/status.json
+    scan_interval: 10
+    timeout: 5
+    sensor:
+      - name: Print observer last check
+        unique_id: study_nuc_print_observer_last_check
+        device_class: timestamp
+        value_template: "{{ value_json.updated }}"
+        json_attributes:
+          - state
+          - clip
+      - name: Print failure score
+        unique_id: study_nuc_print_failure_score
+        icon: mdi:brain
+        state_class: measurement
+        unit_of_measurement: "%"
+        availability: >-
+          {{ value_json is defined and value_json.state == 'printing'
+             and is_number(value_json.failure_score)
+             and (as_timestamp(now()) - as_timestamp(value_json.updated, 0)) | abs < 45 }}
+        value_template: >-
+          {{ (value_json.failure_score | float * 100) | round(1)
+             if is_number(value_json.failure_score) else none }}
+      - name: Print timelapse frames
+        unique_id: study_nuc_print_timelapse_frames
+        icon: mdi:filmstrip
+        value_template: "{{ value_json.frames | default(0) }}"
+        availability: >-
+          {{ value_json is defined and is_number(value_json.frames | default(none))
+             and (as_timestamp(now()) - as_timestamp(value_json.updated, 0)) | abs < 45 }}
+    binary_sensor:
+      - name: Print review needed
+        unique_id: study_nuc_print_review_needed
+        device_class: problem
+        availability: >-
+          {{ value_json is defined and value_json.state == 'printing'
+             and value_json.review is boolean
+             and (as_timestamp(now()) - as_timestamp(value_json.updated, 0)) | abs < 45 }}
+        value_template: "{{ value_json.review }}"
+
+
 command_line:
   - sensor:
       name: 3D print latest timelapse filename
@@ -184,7 +227,7 @@ automation:
             - action: camera.snapshot
               continue_on_error: true
               data:
-                entity_id: camera.study_rpi3b_creality_nebula
+                entity_id: camera.study_room_study_nuc_creality_nebula
                 filename: "{{ snapshot_file }}"
             - delay: "00:00:02"
             - action: shell_command.get_3d_printer_snapshot_size
@@ -242,7 +285,7 @@ automation:
     action:
       - action: camera.snapshot
         data:
-          entity_id: camera.creality_ender_v3_ke
+          entity_id: camera.study_room_study_nuc_creality_nebula
           filename: "/config/snapshots/3d_printer_snapshot_error.jpg"
       - delay: '00:00:02'
 
@@ -357,7 +400,7 @@ automation:
     action:
       - action: camera.snapshot
         data:
-          entity_id: camera.creality_ender_v3_ke
+          entity_id: camera.study_room_study_nuc_creality_nebula
           filename: "/config/snapshots/3d_printer_snapshot_error.jpg"
 
       - delay: '00:00:02'
