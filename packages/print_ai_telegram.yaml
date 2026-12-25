@@ -1,0 +1,181 @@
+---
+automation:
+  - alias: "Review possible print failures in Telegram"
+    id: study_nuc_print_ai_telegram_review
+    mode: single
+    max_exceeded: silent
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.print_review_needed
+        to: "on"
+    action:
+      # REST entities update separately. Wait for the corresponding score and clip.
+      - wait_template: >-
+          {{ is_state('sensor.creality_ender_v3_ke_current_print_state', 'printing')
+             and is_state('binary_sensor.print_review_needed', 'on')
+             and states('sensor.print_failure_score') | float(0) >= 90
+             and state_attr('sensor.print_observer_last_check', 'clip') is string
+             and has_value('sensor.creality_ender_v3_ke_filename') }}
+        timeout: "00:00:15"
+        continue_on_timeout: false
+      - variables:
+          clip: "{{ state_attr('sensor.print_observer_last_check', 'clip') }}"
+          filename: "{{ states('sensor.creality_ender_v3_ke_filename') }}"
+          started: "{{ states.sensor.creality_ender_v3_ke_current_print_state.last_changed.isoformat() }}"
+          ticket: "{{ trigger.to_state.context.id }}"
+          score: "{{ states('sensor.print_failure_score') }}"
+      - condition: template
+        value_template: "{{ clip | regex_match('^[0-9]{8}T[0-9]{6}Z(-partial)?$') }}"
+      - action: telegram_bot.send_message
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          message: >-
+            Check the 3D print — {{ filename }}.
+            OpenVINO scored {{ score }}% after three or more consecutive readings at or above 90%.
+            Progress {{ states('sensor.creality_ender_v3_ke_progress') }}%.
+            Only Ohad can act. Choose within 5 minutes, then confirm.
+          inline_keyboard:
+            - "View live camera:https://hass.benita.click/lovelace/3d-printing"
+            - "Stop print:/pc_stop_{{ ticket }},Cut power:/pc_power_{{ ticket }}"
+            - "Dismiss:/pc_dismiss_{{ ticket }}"
+      - parallel:
+          - sequence:
+              - if:
+                  - condition: template
+                    value_template: "{{ state_attr('sensor.print_observer_last_check', 'review_clip') == true }}"
+                then:
+                  - action: telegram_bot.send_video
+                    continue_on_error: true
+                    data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      url: "http://192.168.1.77:1984/clips/review-{{ clip }}.mp4"
+                      caption: "Recent timelapse — {{ filename }}"
+                      parse_mode: plain_text
+          - sequence:
+              - wait_for_trigger:
+                  - platform: event
+                    id: stop
+                    event_type: telegram_callback
+                    event_data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      user_id: !secret print_telegram_owner_id
+                      data: "/pc_stop_{{ ticket }}"
+                  - platform: event
+                    id: power
+                    event_type: telegram_callback
+                    event_data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      user_id: !secret print_telegram_owner_id
+                      data: "/pc_power_{{ ticket }}"
+                  - platform: event
+                    id: dismiss
+                    event_type: telegram_callback
+                    event_data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      user_id: !secret print_telegram_owner_id
+                      data: "/pc_dismiss_{{ ticket }}"
+                timeout: "00:05:00"
+                continue_on_timeout: false
+              - variables:
+                  choice: "{{ wait.trigger.id }}"
+                  confirmation: "{{ wait.trigger.event.context.id }}"
+              - action: telegram_bot.answer_callback_query
+                continue_on_error: true
+                data:
+                  callback_query_id: "{{ wait.trigger.event.data.id }}"
+                  message: "{{ 'Dismissed' if choice == 'dismiss' else 'Confirm below within 30 seconds' }}"
+                  show_alert: false
+              - condition: template
+                value_template: "{{ choice in ['stop', 'power'] }}"
+              - if:
+                  - condition: template
+                    value_template: &same_job >-
+                      {{ is_state('sensor.creality_ender_v3_ke_current_print_state', 'printing')
+                         and states.sensor.creality_ender_v3_ke_current_print_state.last_changed.isoformat() == started
+                         and states('sensor.creality_ender_v3_ke_filename') == filename
+                         and state_attr('sensor.print_observer_last_check', 'clip') == clip
+                         and (as_timestamp(now()) - as_timestamp(states('sensor.print_observer_last_check'), 0)) | abs < 45 }}
+                then:
+                  - action: telegram_bot.send_message
+                    data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      parse_mode: plain_text
+                      message: >-
+                        {% if choice == 'stop' %}
+                          Cancel {{ filename }} through Moonraker? Printer power will stay on.
+                        {% else %}
+                          Cut power to {{ filename }} immediately via weto_03?
+                          This also stops cooling. Nozzle {{ states('sensor.creality_ender_v3_ke_extruder_temperature') }}°C.
+                          Prefer Stop print for a normal cancellation.
+                        {% endif %}
+                        Confirmation expires in 30 seconds.
+                      inline_keyboard:
+                        - "Confirm {{ 'stop print' if choice == 'stop' else 'power off' }}:/pc_yes_{{ confirmation }},Keep printing:/pc_no_{{ confirmation }}"
+                else:
+                  - action: telegram_bot.send_message
+                    data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      message: "The original print is no longer verified. No command sent."
+                  - stop: "Job changed or observer stale"
+              - wait_for_trigger:
+                  - platform: event
+                    id: confirm
+                    event_type: telegram_callback
+                    event_data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      user_id: !secret print_telegram_owner_id
+                      data: "/pc_yes_{{ confirmation }}"
+                  - platform: event
+                    id: keep
+                    event_type: telegram_callback
+                    event_data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      user_id: !secret print_telegram_owner_id
+                      data: "/pc_no_{{ confirmation }}"
+                timeout: "00:00:30"
+                continue_on_timeout: false
+              - action: telegram_bot.answer_callback_query
+                continue_on_error: true
+                data:
+                  callback_query_id: "{{ wait.trigger.event.data.id }}"
+                  message: "{{ 'Verifying print' if wait.trigger.id == 'confirm' else 'No command sent' }}"
+                  show_alert: false
+              - condition: template
+                value_template: "{{ wait.trigger.id == 'confirm' }}"
+              - choose:
+                  - conditions:
+                      - condition: template
+                        value_template: *same_job
+                      - condition: template
+                        value_template: "{{ choice == 'stop' }}"
+                    sequence:
+                      - action: button.press
+                        target:
+                          entity_id: button.creality_ender_v3_ke_cancel_print
+                      - wait_template: "{{ is_state('sensor.creality_ender_v3_ke_current_print_state', 'cancelled') }}"
+                        timeout: "00:00:20"
+                      - action: telegram_bot.send_message
+                        data:
+                          chat_id: !secret telegram_homeassistant_notifications_chat_id
+                          message: "{{ 'Printer reports cancelled.' if wait.completed else 'Cancel requested. Check the printer to verify.' }}"
+                  - conditions:
+                      - condition: template
+                        value_template: *same_job
+                      - condition: template
+                        value_template: "{{ choice == 'power' and is_state('switch.weto_03', 'on') }}"
+                    sequence:
+                      - action: switch.turn_off
+                        target:
+                          entity_id: switch.weto_03
+                      - wait_template: "{{ is_state('switch.weto_03', 'off') }}"
+                        timeout: "00:00:15"
+                      - action: telegram_bot.send_message
+                        data:
+                          chat_id: !secret telegram_homeassistant_notifications_chat_id
+                          message: "{{ 'Printer switch reports off.' if wait.completed else 'Power off requested. Check the switch to verify.' }}"
+                default:
+                  - action: telegram_bot.send_message
+                    data:
+                      chat_id: !secret telegram_homeassistant_notifications_chat_id
+                      message: "Print or switch state could not be verified. No command sent."
