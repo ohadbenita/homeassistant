@@ -264,7 +264,10 @@ automation:
       # Moonraker can go unavailable before returning in standby at zero.
       - wait_template: "{{ is_number(states('sensor.creality_ender_v3_ke_progress')) }}"
       - condition: template
-        value_template: "{{ states('sensor.creality_ender_v3_ke_progress') | float(none) == 0 }}"
+        # A successful job can reset directly from 99.999% to zero.
+        value_template: >-
+          {{ states('sensor.creality_ender_v3_ke_progress') | float(none) == 0
+             and not is_state('sensor.creality_ender_v3_ke_current_print_state', 'complete') }}
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
