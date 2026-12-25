@@ -1,0 +1,77 @@
+---
+esphome:
+  name: cat_feeder_scale_atom
+
+esp32:
+  board: m5stack-atom
+  framework:
+    type: arduino
+
+logger:
+api:
+
+ota:
+  - platform: esphome
+    password: !secret cat_feeder_scale_ota_password
+
+wifi:
+  ssid: !secret cat_feeder_scale_wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: !secret cat_feeder_scale_fallback_ssid
+    password: !secret cat_feeder_scale_fallback_password
+
+captive_portal:
+sensor:
+  - platform: hx711
+    id: hx711_raw
+    dout_pin:
+      number: GPIO32
+      mode: INPUT_PULLUP
+    clk_pin: GPIO26
+    gain: 128
+    update_interval: 1s
+    filters:
+      - median:
+          window_size: 9
+          send_every: 3
+          send_first_at: 3
+
+  - platform: copy
+    source_id: hx711_raw
+    name: "Cat Feeder Weight"
+    unit_of_measurement: "g"
+    accuracy_decimals: 0
+    filters:
+      # 2026-12-25: estimated food only, 15% before refill and 1.5 kg full.
+      - calibrate_linear:
+          - 538869 -> 225
+          - 546646 -> 1500
+      - clamp:
+          min_value: 0
+      - delta: 2.0
+
+  - platform: copy
+    source_id: hx711_raw
+    name: "Cat Feeder Food Level"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    icon: mdi:food
+    filters:
+      - calibrate_linear:
+          - 538869 -> 15
+          - 546646 -> 100
+      - clamp:
+          min_value: 0
+          max_value: 100
+      - delta: 1.0
+
+  - platform: internal_temperature
+    name: "Cat Feeder Internal Temperature"
+    update_interval: 5s
+    # Keep identical readings in Home Assistant history for drift analysis.
+    force_update: true
+    filters:
+      - throttle_average: 60s
