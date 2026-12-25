@@ -150,37 +150,28 @@ automation:
       feeder_level: "{{ states('sensor.main_hallway_cat_feeder_scale_cat_feeder_food_level') | int }}"
 
     action:
-      - choose:
-          - conditions:
-              - condition: numeric_state
-                entity_id: sensor.home_ella_benita_distance
-                below: 10000   # 10 km
-            sequence:
-              - action: notify.mobile_app_ellas_iphone
-                data:
-                  title: Device notification
-                  message: |
-                    🐾 Ketem feeder is running low.
-                    Remaining food: {{ feeder_level }}%
-              - action: notify.send_message
-                data:
-                  entity_id: notify.telegram_bot_659000495_155103022
-                  message: |
-                    🐾 Ketem feeder is running low.
-                    Remaining food: {{ feeder_level }}%
-        default:
+      - parallel:
           - action: notify.mobile_app_adis_iphone
             data:
-              title: Device notification
-              message: |
-                🐾 האוכל של כתם כמעט נגמר.
-                נותרו {{ feeder_level }}% מהאוכל במתקן.
+              title: האוכל של כתם כמעט נגמר
+              message: "🐾 נותרו {{ feeder_level }}% במתקן האוכל של כתם. אנא מלאי אותו בהקדם."
           - action: notify.send_message
             data:
               entity_id: notify.telegram_bot_659000495_155103022
               message: |
                 🐾 Ketem feeder is running low.
                 Remaining food: {{ feeder_level }}%
+          - if:
+              - condition: numeric_state
+                entity_id: sensor.home_ella_benita_distance
+                below: 10000  # 10 km
+            then:
+              - action: notify.mobile_app_ellas_iphone
+                data:
+                  title: Device notification
+                  message: |
+                    🐾 Ketem feeder is running low.
+                    Remaining food: {{ feeder_level }}%
 
 
   - id: ketem_close_lock_temporarily_when_we_go_out
