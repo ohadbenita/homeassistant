@@ -39,12 +39,12 @@ When a card references a new entity, add its template/helper to the owning YAML 
 
 ## Study NUC and 3D printing
 
-The Overview dashboard's [3D printing view](https://hass.benita.click/lovelace/3d-printing) stacks two live Generic Camera cards in the Study Room. Both use TCP transport through the NUC proxy, which accepts RTSP from the Home Assistant host only.
+The Overview dashboard's [3D printing view](https://hass.benita.click/lovelace/3d-printing) shows the Study Room cameras side by side on desktop and stacked on narrow screens. Job details, print review and temperatures appear below the feeds. Both use TCP transport through the NUC proxy, which accepts RTSP from the Home Assistant host only.
 
 | View | Camera entity | Stream source |
 | --- | --- | --- |
-| Top, Creality Nebula | `camera.study_room_study_nuc_creality_nebula` | `rtsp://192.168.1.77:8554/nebula` |
-| Bottom, Logitech C920 | `camera.study_room_study_nuc_logitech_c920` | `rtsp://192.168.1.77:8557/c920` |
+| Left or top, Creality Nebula | `camera.study_room_study_nuc_creality_nebula` | `rtsp://192.168.1.77:8554/nebula` |
+| Right or bottom, Logitech C920 | `camera.study_room_study_nuc_logitech_c920` | `rtsp://192.168.1.77:8557/c920` |
 
 Use the HA camera cards for authenticated playback. The OpenVINO score, timelapse and Telegram snapshots still use the Nebula. The [NUC dashboard](http://192.168.1.77:1984/print.html) and [timelapses](http://192.168.1.77:1984/clips/) open directly on the home LAN.
 
