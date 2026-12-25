@@ -233,7 +233,7 @@ automation:
             sequence:
               - action: switch.turn_on
                 target:
-                  entity_id: switch.creality_printer
+                  entity_id: switch.weto_03
 
           - conditions:
               - condition: state
@@ -242,7 +242,7 @@ automation:
             sequence:
               - action: switch.turn_off
                 target:
-                  entity_id: switch.creality_printer
+                  entity_id: switch.weto_03
 
           - conditions:
               - condition: state

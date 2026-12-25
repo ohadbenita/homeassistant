@@ -336,7 +336,7 @@ automation:
     action:
       - action: homeassistant.turn_off
         entity_id:
-          - switch.creality_printer
+          - switch.weto_03
           - switch.shellyplus1pm_e465b8f12024_switch_0
           - light.study_ender_led_driver
 
