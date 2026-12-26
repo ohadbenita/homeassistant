@@ -1,0 +1,56 @@
+---
+rest_command:
+  print_completion_video:
+    url: "http://192.168.1.77:1984/clips/telegram.json"
+    timeout: 4
+
+automation:
+  # Independent of the immediate summary and snapshot, which stop after a successful photo.
+  - alias: Send completed print timelapse to Telegram
+    id: study_nuc_print_completion_video
+    mode: parallel
+    max: 3
+    trigger:
+      - platform: state
+        entity_id: sensor.creality_ender_v3_ke_current_print_state
+        from: printing
+        to: complete
+    action:
+      - variables:
+          finished: "{{ as_timestamp(trigger.to_state.last_changed) }}"
+          filename: "{{ states('sensor.creality_ender_v3_ke_filename') }}"
+          expected: "{{ state_attr('sensor.print_observer_last_check', 'clip') }}"
+      - condition: template
+        value_template: "{{ filename not in ['unknown', 'unavailable', ''] }}"
+      # The observer may already have cleared its active clip. Match the job and
+      # completion window even then. Allow one Moonraker polling interval of skew.
+      - repeat:
+          count: 30
+          sequence:
+            - delay: "00:00:10"
+            - action: rest_command.print_completion_video
+              response_variable: video
+              continue_on_error: true
+            - if:
+                - condition: template
+                  value_template: >-
+                    {% set info = video.content if video is defined and video is mapping
+                       and video.get('status') == 200 and video.get('content') is mapping else {} %}
+                    {% set clip = info.get('clip') %}
+                    {{ clip is string and clip | regex_match('^[0-9]{8}T[0-9]{6}Z(-partial)?$')
+                       and (not expected or expected == clip)
+                       and info.get('filename') == filename
+                       and -15 <= info.get('completed', 0) | float(0) - finished | float <= 90 }}
+              then:
+                - action: telegram_bot.send_video
+                  data:
+                    chat_id: !secret telegram_homeassistant_notifications_chat_id
+                    url: "http://192.168.1.77:1984/clips/telegram-{{ video.content.clip }}.mp4"
+                    caption: >-
+                      {{ 'Partial timelapse' if video.content.get('partial', false) else 'Timelapse' }} — {{ filename }}
+                    parse_mode: plain_text
+                - stop: Timelapse sent
+      - action: system_log.write
+        data:
+          level: warning
+          message: "No matching timelapse ready for {{ filename }} after 30 checks."
