@@ -25,8 +25,18 @@ automation:
       # The observer may already have cleared its active clip. Match the job and
       # completion window even then. Allow one Moonraker polling interval of skew.
       - repeat:
-          count: 30
+          count: 54
           sequence:
+            # HA can see completion even if the NUC misses its last poll.
+            # Never pass a raw printer filename to either SSH hop.
+            - if:
+                - condition: template
+                  value_template: "{{ repeat.index in [1, 3, 6] }}"
+              then:
+                - action: shell_command.study_nuc_power
+                  data:
+                    operation: "complete:{{ finished | int }}:{{ expected or 'auto' }}:{{ filename | base64_encode }}"
+                  continue_on_error: true
             - delay: "00:00:10"
             - action: rest_command.print_completion_video
               response_variable: video
@@ -43,14 +53,35 @@ automation:
                        and -15 <= info.get('completed', 0) | float(0) - finished | float <= 90 }}
               then:
                 - action: telegram_bot.send_video
+                  response_variable: upload
                   data:
                     chat_id: !secret telegram_homeassistant_notifications_chat_id
                     url: "http://192.168.1.77:1984/clips/telegram-{{ video.content.clip }}.mp4"
                     caption: >-
                       {{ 'Partial timelapse' if video.content.get('partial', false) else 'Timelapse' }} — {{ filename }}
                     parse_mode: plain_text
-                - stop: Timelapse sent
+                - condition: template
+                  value_template: >-
+                    {{ upload is mapping and upload.get('chats') and
+                       upload.chats[0].get('message_id', 0) | int(0) > 0 }}
+                # Retry only the receipt, never the Telegram upload.
+                - repeat:
+                    count: 3
+                    sequence:
+                      - action: shell_command.study_nuc_power
+                        data:
+                          operation: "sent:{{ video.content.clip }}"
+                        response_variable: receipt
+                        continue_on_error: true
+                      - if:
+                          - condition: template
+                            value_template: "{{ receipt is defined and receipt.returncode | default(1) == 0 }}"
+                        then:
+                          - stop: Timelapse sent and acknowledged
+                      - delay: "00:00:10"
+                - stop: Timelapse sent but NUC did not confirm receipt
+                  error: true
       - action: system_log.write
         data:
           level: warning
-          message: "No matching timelapse ready for {{ filename }} after 30 checks."
+          message: "No matching timelapse ready for {{ filename }} after 54 checks."
