@@ -136,7 +136,7 @@ automation:
         entity_id: switch.shelly1pmminig3_34b7da92245c_switch_0
 
 
-  - alias: 'Entrance button - turn everything off on single, double, or hold'
+  - alias: 'Turn everything off on entrance button press or virtual switch toggle'
     id: kitchen_turn_everything_off
     initial_state: true
     mode: single
@@ -150,6 +150,14 @@ automation:
       - platform: state
         entity_id: sensor.entrance_01_action
         to: 'hold'
+      - platform: state
+        entity_id: switch.turn_off_virtual_switch
+        from: 'on'
+        to: 'off'
+      - platform: state
+        entity_id: switch.turn_off_virtual_switch
+        from: 'off'
+        to: 'on'
 
     action:
       - action: script.turn_everything_off
