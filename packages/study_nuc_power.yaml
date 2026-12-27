@@ -8,7 +8,14 @@ input_boolean:
     name: Keep study NUC awake
     icon: mdi:sleep-off
 
+rest_command:
+  study_printer_status:
+    url: "http://172.16.1.129:7125/printer/objects/query?print_stats=state"
+    timeout: 5
+
 shell_command:
+  study_nuc_ssh: >-
+    python3 -c "import socket, sys; s = socket.create_connection(('192.168.1.77', 22), 3); sys.exit(0 if s.recv(64).startswith(b'SSH-') else 1)"
   study_nuc_power: >-
     ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=5
     -o HostKeyAlgorithms=ssh-ed25519 -o StrictHostKeyChecking=yes
@@ -44,31 +51,107 @@ automation:
               (is_state('switch.weto_03', 'on') or
                states('sensor.creality_ender_v3_ke_current_print_state') in ['printing', 'paused'])) }}
     action:
+      - variables:
+          started: "{{ as_timestamp(now()) }}"
+          host: {}
+          cameras: {}
+          wake: {}
+      # A working SSH listener proves the host is up even with the printer off.
+      # Send the first wake to clear Beelink's expected-off marker.
       - repeat:
-          count: 4
           sequence:
+            - if: >-
+                {{ not is_state('input_boolean.study_nuc_keep_awake', 'on') and
+                   (not is_state('input_boolean.study_nuc_auto_power', 'on') or
+                    (is_state('switch.weto_03', 'off') and
+                     states('sensor.creality_ender_v3_ke_current_print_state') not in ['printing', 'paused'])) }}
+              then:
+                - stop: Wake no longer requested
             - action: shell_command.study_nuc_power
               data:
                 operation: wake
+              response_variable: wake
               continue_on_error: true
             - delay: "00:00:30"
+            - action: shell_command.study_nuc_ssh
+              response_variable: host
+              continue_on_error: true
+          until: "{{ host.returncode | default(-1) == 0 or repeat.index >= 4 }}"
+      # Probe all three real feeds without requiring a Moonraker observation.
+      - repeat:
+          sequence:
             - action: shell_command.study_nuc_power
               data:
-                operation: >-
-                  {{ 'inference' if is_state('sensor.creality_ender_v3_ke_current_print_state', 'printing')
-                     else 'observer' if is_state('switch.weto_03', 'on') else 'camera' }}
-              response_variable: probe
+                operation: camera
+              response_variable: cameras
               continue_on_error: true
-            - if:
-                - condition: template
-                  value_template: "{{ probe is defined and probe.returncode | default(1) == 0 }}"
+            - if: "{{ cameras.returncode | default(-1) != 0 and repeat.index < 4 }}"
               then:
-                - stop: Study NUC is ready
+                - delay: "00:00:15"
+          until: "{{ cameras.returncode | default(-1) == 0 or repeat.index >= 4 }}"
+      - if: "{{ cameras.returncode | default(-1) != 0 }}"
+        then:
+          - action: shell_command.study_nuc_ssh
+            response_variable: host
+            continue_on_error: true
+          - action: telegram_bot.send_message
+            data:
+              chat_id: !secret telegram_homeassistant_notifications_chat_id
+              parse_mode: plain_text
+              message: >-
+                {% if cameras.returncode | default(-1) != 1 %}
+                  Home Assistant could not run the camera check on Beelink. Check the SSH relay.
+                {% elif host.returncode | default(-1) == 0 %}
+                  Study NUC is online but at least one camera feed is unavailable. Check the camera stack.
+                {% elif wake.returncode | default(-1) != 0 %}
+                  Beelink could not confirm the wake request. Check the wake relay.
+                {% else %}
+                  Study NUC is unreachable by SSH and camera after four wake attempts. Check its power and Ethernet cable.
+                {% endif %}
+          - stop: Camera readiness failed
+      # Allow eight minutes from wake. Reuse HA's ten-second observer sensor
+      # instead of repeatedly polling the printer or sending more wake packets.
+      - wait_template: >-
+          {% set stamp = as_timestamp(states('sensor.print_observer_last_check'), 0) %}
+          {% set state = states('sensor.creality_ender_v3_ke_current_print_state') %}
+          {{ not is_state('switch.weto_03', 'on')
+             or not is_state('input_boolean.study_nuc_auto_power', 'on')
+             or (stamp >= started | float and 0 <= as_timestamp(now()) - stamp < 45
+                 and (state != 'printing' or
+                      (is_state_attr('sensor.print_observer_last_check', 'state', 'printing')
+                       and is_number(states('sensor.print_failure_score'))))) }}
+        timeout:
+          seconds: "{{ [1, 480 - (as_timestamp(now()) - started | float) | int] | max }}"
+        continue_on_timeout: true
+      - condition: template
+        value_template: "{{ not wait.completed }}"
+      # Recheck the host before blaming the printer. Query Moonraker once
+      # directly from HA to distinguish a printer timeout from observer failure.
+      - action: shell_command.study_nuc_ssh
+        response_variable: host
+        continue_on_error: true
+      - action: rest_command.study_printer_status
+        response_variable: printer
+        continue_on_error: true
+      - condition: state
+        entity_id: switch.weto_03
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.study_nuc_auto_power
+        state: "on"
       - action: telegram_bot.send_message
         data:
           chat_id: !secret telegram_homeassistant_notifications_chat_id
           parse_mode: plain_text
-          message: "Study NUC camera or print observer is unavailable after four wake attempts. Check the NUC and Ethernet cable."
+          message: >-
+            {% if host.returncode | default(-1) != 0 %}
+              Study NUC stopped answering SSH while waiting for printer status. Check NUC connectivity.
+            {% elif printer is not defined or printer is not mapping or printer.get('status') != 200
+                    or printer.get('content') is not mapping or not printer.content.get('result') %}
+              Study NUC is online. No fresh print observation after eight minutes and Moonraker did not return status. Check the printer's Wi-Fi and Moonraker.
+            {% else %}
+              Study NUC and Moonraker are reachable. The NUC print observer or failure score is not ready after eight minutes. Check the observer logs.
+            {% endif %}
 
   - alias: Shut down study NUC after printing
     id: study_nuc_shutdown_after_print
