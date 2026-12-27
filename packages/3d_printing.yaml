@@ -164,6 +164,39 @@ template:
             unknown
           {% endif %}
 
+  # Moonraker may zero progress as it pauses. Keep only positive readings
+  # from this printing session and clear even for a reprint of the same file.
+  - triggers:
+      - trigger: state
+        entity_id: sensor.creality_ender_v3_ke_progress
+        to: null
+        id: sample
+      - trigger: state
+        entity_id: sensor.creality_ender_v3_ke_current_print_state
+        not_to: paused
+        id: reset
+      - trigger: state
+        entity_id: sensor.creality_ender_v3_ke_filename
+        to: null
+        id: reset
+      - trigger: homeassistant
+        event: start
+        id: reset
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.id == 'reset' or
+             (is_state('sensor.creality_ender_v3_ke_current_print_state', 'printing')
+              and has_value('sensor.creality_ender_v3_ke_filename')
+              and trigger.to_state is not none
+              and 0 < trigger.to_state.state | float(0) <= 100) }}
+    sensor:
+      - name: Filament runout progress
+        unique_id: creality_ender_v3_ke_filament_runout_progress
+        state: "{{ trigger.to_state.state if trigger.id == 'sample' else none }}"
+        attributes:
+          filename: "{{ states('sensor.creality_ender_v3_ke_filename') }}"
+
 automation:
   - alias: "Initialize Print Active Start Time on Startup"
     id: 3d_printer_initialize_print_active_start_time
@@ -265,8 +298,18 @@ automation:
     action:
       - variables:
           snapshot_file: "/config/snapshots/filament_{{ trigger.to_state.context.id }}.jpg"
-          progress: "{{ states('sensor.creality_ender_v3_ke_progress') }}"
           job: "{{ states('sensor.creality_ender_v3_ke_filename') }}"
+          progress: >-
+            {% set live = states('sensor.creality_ender_v3_ke_progress') | float(none) %}
+            {% set saved = states('sensor.filament_runout_progress') | float(0) %}
+            {% if live is not none and 0 < live <= 100 %}
+              {{ live }}
+            {% elif 0 < saved <= 100 and has_value('sensor.creality_ender_v3_ke_filename')
+                    and job == state_attr('sensor.filament_runout_progress', 'filename') %}
+              {{ saved }}
+            {% else %}
+              {{ 0 if live == 0 else none }}
+            {% endif %}
           details: >-
             {{ job if has_value('sensor.creality_ender_v3_ke_filename') else '3D print' }}
             — {{ (progress | float | round(2) | string) ~ '% complete' if is_number(progress) else 'progress unavailable' }}
