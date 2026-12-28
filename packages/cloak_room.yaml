@@ -111,7 +111,6 @@ automation:
           - platform: numeric_state
             entity_id: sensor.ups_input_voltage
             above: 200
-        continue_on_timeout: false
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
