@@ -19,24 +19,27 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
-      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/pip/')
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
-      - name: Wait for CI and merge the tested Dependabot commit
+      - name: Approve and merge tested minor and patch library updates
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
 
           pr_list="$(gh pr list --state open --head "$HEAD_BRANCH" \
-            --json number,author,baseRefName,headRefOid,isDraft --limit 1)"
+            --json number,author,baseRefName,headRefOid,isDraft,isCrossRepository)"
           pr_json="$(printf '%s' "$pr_list" | jq -c '
             [.[] | select(
               .baseRefName == "master" and
               (.author.login == "app/dependabot" or .author.login == "dependabot[bot]") and
+              .isCrossRepository == false and
               .isDraft == false
             )][0] // empty')"
 
@@ -47,6 +50,27 @@ jobs:
 
           PR_NUMBER="$(printf '%s' "$pr_json" | jq -r '.number')"
           head_sha="$(printf '%s' "$pr_json" | jq -r '.headRefOid')"
+          if [[ "$head_sha" != "$TESTED_SHA" ]]; then
+            echo "CI ran on a different revision."
+            exit 0
+          fi
+
+          # Read signed commit metadata, never the editable PR title or description.
+          commits="$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/commits")"
+          if ! jq -e --arg sha "$TESTED_SHA" '
+            length == 1 and
+            (.[0] | .sha == $sha and .author.login == "dependabot[bot]" and
+              .commit.verification.verified and
+              (.commit.message | split("\n") |
+                (map(select(startswith("- dependency-name: "))) | length == 1) and
+                (map(select(startswith("  update-type: "))) |
+                  . == ["  update-type: version-update:semver-minor"] or
+                  . == ["  update-type: version-update:semver-patch"])))
+          ' <<< "$commits" > /dev/null; then
+            echo "Leaving this update for manual review."
+            exit 0
+          fi
+
           gh pr checks "$PR_NUMBER" --watch --fail-fast
 
           checked_head_sha="$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')"
@@ -55,10 +79,7 @@ jobs:
             exit 1
           fi
 
+          gh api --method POST "repos/$GH_REPO/pulls/$PR_NUMBER/reviews" \
+            -f event=APPROVE -f commit_id="$TESTED_SHA" --silent
           gh pr merge "$PR_NUMBER" --rebase --match-head-commit "$head_sha"
-
-      - name: Run validation and Home Assistant sync after merge
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: gh workflow run validate_hass_configuration.yml --ref master
+          gh workflow run validate_hass_configuration.yml --ref master
