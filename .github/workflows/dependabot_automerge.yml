@@ -9,13 +9,15 @@ on:  # yamllint disable-line rule:truthy
       - completed
 
 permissions:
-  actions: write
+  actions: read
   checks: read
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
-  auto-merge:
+  eligibility:
+    outputs:
+      number: ${{ steps.verify.outputs.number }}
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
@@ -24,7 +26,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
-      - name: Approve and merge tested minor and patch library updates
+      - name: Check and approve tested minor and patch library updates
+        id: verify
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -71,6 +74,37 @@ jobs:
             exit 0
           fi
 
+          # Only a single version pin in an existing pip manifest may change.
+          files="$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/files")"
+          if ! jq -e '
+            length == 1 and (.[0] |
+              (.filename == "generative-ai/requirements.txt" or
+               .filename == "generative-ai/requirements-dev.txt") and
+              .status == "modified" and .additions == 1 and .deletions == 1)
+          ' <<< "$files" > /dev/null; then
+            echo "Unexpected file changes. Manual review required."
+            exit 0
+          fi
+
+          python3 - "$commits" "$files" <<'PYTHON'
+          import json
+          import re
+          import sys
+
+          message = json.loads(sys.argv[1])[0]["commit"]["message"]
+          patch = json.loads(sys.argv[2])[0]["patch"]
+          dependency, = re.findall(r"^- dependency-name: (\S+)$", message, re.M)
+          old, new = [line for line in patch.splitlines() if line.startswith(("-", "+"))]
+
+          def version(line, sign):
+              pattern = re.escape(sign + dependency + "==") + r"(\d+)\.(\d+)\.(\d+)"
+              return tuple(map(int, re.fullmatch(pattern, line, re.I).groups()))
+
+          before, after = version(old, "-"), version(new, "+")
+          if after <= before or before[0] != after[0]:
+              sys.exit("Only minor and patch upgrades may be merged")
+          PYTHON
+
           gh pr checks "$PR_NUMBER" --watch --fail-fast
 
           checked_head_sha="$(gh pr view "$PR_NUMBER" --json headRefOid --jq '.headRefOid')"
@@ -81,5 +115,31 @@ jobs:
 
           gh api --method POST "repos/$GH_REPO/pulls/$PR_NUMBER/reviews" \
             -f event=APPROVE -f commit_id="$TESTED_SHA" --silent
-          gh pr merge "$PR_NUMBER" --rebase --match-head-commit "$head_sha"
-          gh workflow run validate_hass_configuration.yml --ref master
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+  merge:
+    needs: eligibility
+    if: needs.eligibility.outputs.number != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment: dependabot-merge
+    permissions: {}
+    steps:
+      - name: Mint a short-lived token for this repository
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        with:
+          client-id: Iv23liEAyA7DvTDQyy4z
+          private-key: ${{ secrets.DEPENDABOT_MERGE_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Rebase merge only the verified revision
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.eligibility.outputs.number }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          gh api --method PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge" \
+            -f sha="$TESTED_SHA" -f merge_method=rebase | jq -e '.merged == true'
