@@ -2,6 +2,7 @@
 all_lights:
   entities:
     - switch.living_room_couch_light
+    - switch.shelly1pmminig3_34b7da9342c4_switch_0
     - switch.shelly1pmminig3_34b7da92245c_switch_0
     - switch.shelly1pmminig3_34b7da8da318_switch_0
     - switch.shelly1pmminig3_34b7da8c3e68_switch_0
