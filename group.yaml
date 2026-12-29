@@ -39,6 +39,13 @@ all_lights:
     - switch.ella_balcony_light
     - switch.shelly1pmminig3_34b7da92adb0_switch_0
     - light.main_hallway_printer
+    - light.shellydimmer2_34945478921b
+    - switch.shelly1pmminig3_dcda0cead100_switch_0
+    - switch.shelly1pmminig3_34b7da8a0338_switch_0
+    - switch.shelly1pmminig3_34b7da8b78c4_switch_0
+    - switch.shelly1pmminig3_34b7da92c7a4_switch_0
+    - switch.shelly1pmminig3_34b7da9275f0_switch_0
+    - light.south_yard_tree_floodlight
 all_ac:
   entities:
     - climate.living_room_ac_smartair
