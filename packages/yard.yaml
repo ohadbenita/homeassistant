@@ -10,6 +10,7 @@ script:
             - switch.roof_lights_output_0
             - switch.roof_lights_output_1
             - light.parking_flood_light
+            - light.south_yard_tree_floodlight
             - switch.shelly1pmminig3_34b7dac9ea68_switch_0
             - switch.clinic_door_flood_light
 
@@ -24,6 +25,7 @@ template:
             is_state('switch.roof_lights_output_0', 'on') and
             is_state('switch.roof_lights_output_1', 'on') and
             is_state('light.parking_flood_light', 'on') and
+            is_state('light.south_yard_tree_floodlight', 'on') and
             is_state('switch.clinic_door_flood_light', 'on') and
             is_state('switch.shelly1pmminig3_34b7dac9ea68_switch_0', 'on') and
             is_state('switch.backyard_flood_light_near_clinic', 'on')
@@ -39,6 +41,7 @@ template:
               - switch.roof_lights_output_0
               - switch.roof_lights_output_1
               - light.parking_flood_light
+              - light.south_yard_tree_floodlight
               - switch.shelly1pmminig3_34b7dac9ea68_switch_0
               - switch.backyard_flood_light_near_clinic
               - switch.clinic_door_flood_light
