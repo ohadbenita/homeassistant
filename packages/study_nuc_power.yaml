@@ -10,7 +10,7 @@ input_boolean:
 
 rest_command:
   study_printer_status:
-    url: "http://192.168.1.69:7125/printer/objects/query?print_stats=state"
+    url: "http://creality.home.arpa:7125/printer/objects/query?print_stats=state"
     timeout: 5
 
 shell_command:

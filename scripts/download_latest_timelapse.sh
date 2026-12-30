@@ -12,7 +12,7 @@
 #   ./send_latest_timelapse.sh
 
 # Moonraker host & port
-MOONRAKER_HOST="192.168.1.69"
+MOONRAKER_HOST="creality.home.arpa"
 MOONRAKER_PORT="4409"
 
 # Where to save the file in Home Assistant
