@@ -100,15 +100,15 @@ automation:
         state: "on"
 
     action:
-      - action: notify.send_message
+      - action: telegram_bot.send_message
+        continue_on_error: true
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
           title: "Ketem notifications"
           message: >-
             Status: {% if is_state('binary_sensor.ketem', 'off') %}Away{% else %}Home{% endif %}
             Unchanged since: {{ relative_time(states.binary_sensor.ketem.last_changed) }}
-          data:
-            parse_mode: markdown
 
       - action: notify.mobile_app_ohadbenita
         data:

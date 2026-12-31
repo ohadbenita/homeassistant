@@ -222,6 +222,14 @@ automation:
             {% endif %}
 
     action:
+      - wait_template: "{{ has_value('sensor.current_local_version') }}"
+        timeout: "00:05:00"
+        continue_on_timeout: false
+      - delay: "00:00:30"
+      - action: persistent_notification.create
+        data:
+          notification_id: ha_upgrade
+          message: "Home Assistant is now {{ states('sensor.current_local_version') }}"
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
@@ -254,7 +262,7 @@ automation:
 
   - alias: Notify when core network devices are offline
     id: ha_core_devices_availability_check
-    mode: single
+    mode: restart
     initial_state: true
     variables:
       bluetooth_proxies: &bluetooth_proxies
@@ -270,61 +278,52 @@ automation:
         - not_home
         - unknown
         - unavailable
+      core_devices: &core_devices
+        - lock.entrance_door
+        - lock.kitchen_door
+        - lock.kids_bathroom_door
+        - switch.irrigation_l1
+        - climate.living_room_ac_smartair
+        - climate.master_bedroom_ac_smartair
+        - climate.ella_room_ac_smartair
+        - cover.living_room_middle_window
+        - cover.living_room_right_window
+        - cover.shelly2pmg3_34cdb0776380_cover_0
+        - cover.dining_room_left_window
+        - cover.dining_room_main_window
+        - switch.shellyplus2pm_fcb4670e68e8_switch_0
+        - switch.shellyplus2pm_fcb4670e68e8_switch_1
+        - switch.shelly1pmminig3_34b7da92245c_switch_0
+        - switch.living_room_couch_light
     trigger:
       - platform: state
         entity_id: *bluetooth_proxies
         not_from: *proxy_offline_states
         to: *proxy_offline_states
-      - platform: template
-        value_template: >
-          {% set core_devices = [
-            'lock.entrance_door',
-            'lock.kitchen_door',
-            'lock.kids_bathroom_door',
-            'switch.irrigation_l1',
-            'climate.living_room_ac_smartair',
-            'climate.master_bedroom_ac_smartair',
-            'climate.ella_room_ac_smartair',
-            'cover.living_room_middle_window',
-            'cover.living_room_right_window',
-            'cover.shelly2pmg3_34cdb0776380_cover_0',
-            'cover.dining_room_left_window',
-            'cover.dining_room_main_window',
-            'switch.shellyplus2pm_fcb4670e68e8_switch_0',
-            'switch.shellyplus2pm_fcb4670e68e8_switch_1',
-            'switch.shelly1pmminig3_34b7da92245c_switch_0',
-            'switch.living_room_couch_light'
-          ] %}
-          {% from 'availability_template.jinja' import avail %}
-          {{- not (avail(core_devices) | bool) -}}
+      - platform: state
+        entity_id: *core_devices
+        not_from: &offline [unknown, unavailable]
+        to: *offline
+      - platform: homeassistant
+        event: start
     action:
-      - action: notify.send_message
+      - delay: "00:00:30"
+      - variables:
+          offline: >-
+            {{ (core_devices | select('is_state', ['unknown', 'unavailable']) | list)
+               + (bluetooth_proxies | select('is_state', proxy_offline_states) | list) }}
+      - condition: template
+        value_template: "{{ offline | count > 0 }}"
+      - action: persistent_notification.create
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
-          message: >
-            The following devices are offline:
-            {%- for entity_id in [
-              'lock.entrance_door',
-              'lock.kitchen_door',
-              'lock.kids_bathroom_door',
-              'switch.irrigation_l1',
-              'climate.living_room_ac_smartair',
-              'climate.master_bedroom_ac_smartair',
-              'climate.ella_room_ac_smartair',
-              'cover.living_room_middle_window',
-              'cover.living_room_right_window',
-              'cover.shelly2pmg3_34cdb0776380_cover_0',
-              'cover.dining_room_left_window',
-              'cover.dining_room_main_window',
-              'switch.shellyplus2pm_fcb4670e68e8_switch_0',
-              'switch.shellyplus2pm_fcb4670e68e8_switch_1',
-              'switch.living_room_couch_light',
-              'switch.shelly1pmminig3_34b7da92245c_switch_0'
-            ] + bluetooth_proxies -%}
-              {% if states(entity_id) in (proxy_offline_states if entity_id in bluetooth_proxies else ['unknown', 'unavailable']) %}
-                - {{ state_attr(entity_id, 'friendly_name') | replace("_", "\\_") }} - {{ entity_id | replace("_", "\\_") }}
-              {%- endif -%}
-              {%- endfor -%}
+          notification_id: core_devices_offline
+          message: "Offline at {{ now() }} — {{ offline | join(', ') }}"
+      - action: telegram_bot.send_message
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          message: "Offline devices — {{ offline | join(', ') }}"
+
 
   - alias: "Weekly Battery Level Check"
     id: ha_weekly_battery_level_check
@@ -480,6 +479,7 @@ automation:
             {% else %}
               {{ [selected_update] if selected_update in pending_updates else [] }}
             {% endif %}
+          expected_versions: "{{ update_entities | map('state_attr', 'latest_version') | list }}"
           update_names: >-
             {% set ns = namespace(names=[]) %}
             {% for entity_id in update_entities %}
@@ -494,14 +494,25 @@ automation:
           requires_restart: "{{ update_entities | map('state_attr', 'requires_restart') | select('eq', true) | list | count > 0 }}"
       - condition: template
         value_template: "{{ update_entities | count > 0 }}"
-      - action: notify.send_message
+      - action: telegram_bot.send_message
+        continue_on_error: true
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
           message: "Starting updates for {{ update_entities | join(', ') }}"
       - action: update.install
         target:
           entity_id: "{{ update_entities }}"
-      - wait_template: "{{ update_entities | select('is_state', 'on') | list | count == 0 }}"
+      - wait_template: >-
+          {% set ns = namespace(ok=true) %}
+          {% for entity in update_entities %}
+            {% set expected = expected_versions[loop.index0] %}
+            {% if not is_state(entity, 'off') or not expected
+                  or state_attr(entity, 'installed_version') != expected %}
+              {% set ns.ok = false %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.ok }}
         timeout: "02:00:00"
         continue_on_timeout: true
       - choose:
@@ -509,26 +520,28 @@ automation:
               - condition: template
                 value_template: "{{ wait.completed and (requires_restart | bool) }}"
             sequence:
-              - action: notify.send_message
+              - action: telegram_bot.send_message
                 data:
-                  entity_id: notify.telegram_bot_659000495_155103022
+                  chat_id: !secret telegram_homeassistant_notifications_chat_id
+                  parse_mode: plain_text
                   message: "Update for {{ update_names }} finished. A Home Assistant restart is required. Restart now?"
-                  data:
-                    inline_keyboard:
-                      - "Restart now:/restart_home_assistant, At 3 AM:/schedule_update_restart"
-                      - "Later:/dismiss_update_restart"
+                  inline_keyboard:
+                    - "Restart now:/restart_home_assistant, At 3 AM:/schedule_update_restart"
+                    - "Later:/dismiss_update_restart"
           - conditions:
               - condition: template
                 value_template: "{{ not wait.completed }}"
             sequence:
-              - action: notify.send_message
+              - action: telegram_bot.send_message
                 data:
-                  entity_id: notify.telegram_bot_659000495_155103022
+                  chat_id: !secret telegram_homeassistant_notifications_chat_id
+                  parse_mode: plain_text
                   message: "The update for {{ update_names }} did not finish within 2 hours. Check Home Assistant before trying again."
         default:
-          - action: notify.send_message
+          - action: telegram_bot.send_message
             data:
-              entity_id: notify.telegram_bot_659000495_155103022
+              chat_id: !secret telegram_homeassistant_notifications_chat_id
+              parse_mode: plain_text
               message: "The update for {{ update_names }} completed. No restart is required."
 
 
@@ -811,7 +824,7 @@ automation:
       path: Mr-Groch/offline-notification-for-sensors-with-last_seen.yaml
       input:
         exclude:
-          entity_id:
+          entity_id: []
         actions:
           - action: notify.send_message
             data:

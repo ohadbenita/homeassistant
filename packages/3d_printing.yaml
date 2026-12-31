@@ -392,15 +392,11 @@ automation:
           - paused
 
     action:
-      - action: camera.snapshot
+      - action: telegram_bot.send_message
+        continue_on_error: true
         data:
-          entity_id: camera.study_room_study_nuc_creality_nebula
-          filename: "/config/snapshots/3d_printer_snapshot_error.jpg"
-      - delay: '00:00:02'
-
-      - action: notify.send_message
-        data:
-          entity_id: notify.telegram_bot_659000495_155103022
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
           message: >-
             The 3D print {{ states('sensor.creality_ender_v3_ke_current_print_state') }}.
             Error: {{ states('sensor.creality_ender_v3_ke_current_print_message')
@@ -411,10 +407,17 @@ automation:
             Bed: {{ states('sensor.creality_ender_v3_ke_bed_temperature') }}°C
             (target {{ states('number.creality_ender_v3_ke_bed_target') }}°C).
             Progress: {{ states('sensor.creality_ender_v3_ke_progress') }}%.
-          data:
-            photo:
-              - file: "/config/snapshots/3d_printer_snapshot_error.jpg"
-                caption: "3D print {{ states('sensor.creality_ender_v3_ke_current_print_state') }} — nozzle and bed temperatures"
+
+      - action: camera.snapshot
+        data:
+          entity_id: camera.study_room_study_nuc_creality_nebula
+          filename: "/config/snapshots/3d_printer_snapshot_error.jpg"
+      - delay: '00:00:02'
+
+      - action: telegram_bot.send_photo
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          file: "/config/snapshots/3d_printer_snapshot_error.jpg"
 
 
   - alias: '3D print completed light notification'
@@ -507,16 +510,11 @@ automation:
         for:
           seconds: 30
     action:
-      - action: camera.snapshot
+      - action: telegram_bot.send_message
+        continue_on_error: true
         data:
-          entity_id: camera.study_room_study_nuc_creality_nebula
-          filename: "/config/snapshots/3d_printer_snapshot_error.jpg"
-
-      - delay: '00:00:02'
-
-      - action: notify.send_message
-        data:
-          entity_id: notify.telegram_bot_659000495_155103022
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
           message: >-
             Hotend temperature fault during a 3D print. The nozzle temperature
             has stayed more than 20°C from target for 30 seconds.
@@ -529,10 +527,18 @@ automation:
               else states('sensor.creality_ender_v3_ke_printer_message') }}.
             Print: {{ states('sensor.creality_ender_v3_ke_filename') }}
             ({{ states('sensor.creality_ender_v3_ke_progress') }}% complete).
-          data:
-            photo:
-              - file: "/config/snapshots/3d_printer_snapshot_error.jpg"
-                caption: "Hotend temperature fault — nozzle and bed temperatures"
+
+      - action: camera.snapshot
+        data:
+          entity_id: camera.study_room_study_nuc_creality_nebula
+          filename: "/config/snapshots/3d_printer_snapshot_error.jpg"
+
+      - delay: '00:00:02'
+
+      - action: telegram_bot.send_photo
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          file: "/config/snapshots/3d_printer_snapshot_error.jpg"
 
 
   - alias: '3D Print Init'
