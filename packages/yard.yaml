@@ -980,7 +980,7 @@ automation:
 
   - alias: "Alert if laundry is out during the night"
     id: yard_alert_if_laundry_is_out
-    initial_state: true
+    initial_state: false
     trigger:
       platform: sun
       event: sunset
