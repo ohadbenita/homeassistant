@@ -443,10 +443,12 @@ automation:
         at: "02:00:00"
 
     action:
-      - action: switch.turn_off
-        entity_id:
-          - switch.shelly1pmminig3_34b7da8a0338_switch_0  # Shelter main
-          - switch.shelly1pmminig3_34b7da8b78c4_switch_0  # Shelter entrance
+      - if: "{{ is_state('sensor.oref_alert_lehavim', 'ok') }}"
+        then:
+          - action: switch.turn_off
+            entity_id:
+              - switch.shelly1pmminig3_34b7da8a0338_switch_0  # Shelter main
+              - switch.shelly1pmminig3_34b7da8b78c4_switch_0  # Shelter entrance
 
       - if:
           - condition: template

@@ -590,7 +590,7 @@ automation:
                   entity_id: switch.shelly1pmminig3_34b7da8f8b78_switch_0
           - conditions:
               - condition: template
-                value_template: "{{ trigger.event == 'sunrise' }}"
+                value_template: "{{ trigger.event == 'sunrise' and is_state('sensor.oref_alert_lehavim', 'ok') }}"
             sequence:
               - action: switch.turn_off
                 target:
