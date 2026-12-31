@@ -189,7 +189,7 @@ automation:
         value_template: >-
           {{
             state_attr('sensor.water_heater', 'is_out_of_order') == 'on' or
-            not is_state('sensor.water_heater', '45') or
+            not (45 <= states('sensor.water_heater') | float(0) <= 55) or
             state_attr('sensor.water_heater', 'confidence') | float < 0.8
           }}
 
