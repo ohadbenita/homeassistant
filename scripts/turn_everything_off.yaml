@@ -330,7 +330,7 @@ turn_everything_off:
     - action: script.turn_everything_off_live_activity
       continue_on_error: true
       data:
-        message: "{{ 'Doors locked' if is_state('lock.entrance_door', 'locked') and is_state('lock.kitchen_door', 'locked') and is_state('lock.kids_bathroom_door', 'locked') else 'Check door locks' }}"
+        message: "{{ 'Doors locked' if is_state('lock.home_only_doors', 'locked') else 'Check door locks' }}"
         progress: 75
         color: '#2196F3'
         icon: mdi:lock-check
@@ -385,10 +385,7 @@ turn_everything_off:
       entity_id: input_boolean.turn_everything_off_started
 
     - condition: state
-      entity_id:
-        - lock.entrance_door
-        - lock.kitchen_door
-        - lock.kids_bathroom_door
+      entity_id: lock.home_only_doors
       state: locked
     - action: input_boolean.turn_off
       entity_id: input_boolean.turn_everything_off_failed
