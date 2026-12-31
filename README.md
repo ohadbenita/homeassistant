@@ -93,5 +93,6 @@ The live-sync automation and status sensors are defined in [packages/github_sync
 
 ## Additional guides
 
+- [Beelink and Raspberry Pi package updates and Uptime Kuma alerts](./docs/host-maintenance.md)
 - [OpenCUPS print server and Wi-Fi recovery](./docs/opencups.md)
 - [Raspberry Pi USB camera to RTSP with MediaMTX](./docs/rpi-mediamtx-usb-camera.md)

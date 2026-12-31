@@ -2,6 +2,8 @@
 
 The Raspberry Pi 3 Model B+ runs CUPS and handles Wi-Fi recovery locally. Uptime Kuma on the Beelink monitors it. Syncing Home Assistant does not install or change the Pi's network configuration.
 
+For package failures or voltage warnings, see [daily updates and Uptime Kuma alerts](./host-maintenance.md). These monitors run independently of the OpenCUPS service group.
+
 ## When “Child inaccessible” appears
 
 1. Open **OpenCUPS - Service health** in Uptime Kuma. Check **OpenCUPS - Raspberry Pi** (HTTP response and keyword) and **OpenCUPS - TCP 631** (port connectivity). Either can bring down the group.
@@ -75,3 +77,5 @@ SSH access was restored by adding the Mac's public key to the existing UID 1000 
 Both UniFi AP updates coincided with a disconnect. The Pi regained its DHCP lease at 17:15:25 Israel time, then became unreachable again. The kernel recorded repeated undervoltage during the incident and after reboot. The exact cause remains unresolved. Check the cable and [recommended 2.5 A micro-USB supply](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html) before attributing a recurrence solely to roaming.
 
 SSH, scheduled checks, HTTP and both monitors passed after setup. Recovery and queue protection were tested with simulated failures. A live AP outage has yet to be tested.
+
+After the charger was replaced, the Pi reported `0x0` throughout an APT simulation. The [undervoltage monitor](./host-maintenance.md#pi-undervoltage) now checks for recurring drops.
