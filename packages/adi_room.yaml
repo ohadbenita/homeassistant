@@ -234,13 +234,33 @@ automation:
   - alias: "Adi room entrance switch fan control"
     id: adi_room_entrance_switch_fan_control
     initial_state: true
+    mode: restart
     trigger:
       - platform: state
         entity_id: switch.adi_room_fan_entrance_switch_switch_0
-
+        from: ["off", "on"]
+        to: ["on", "off"]
     action:
-      - action: switch.toggle
-        entity_id: switch.shellyplus2pm_fcb467a580a8_switch_1    # fan
+      - variables:
+          desired: "{{ trigger.to_state.state }}"
+      - repeat:
+          sequence:
+            - if: "{{ not is_state('switch.shellyplus2pm_fcb467a580a8_switch_1', desired) }}"
+              then:
+                - action: "switch.turn_{{ desired }}"
+                  continue_on_error: true
+                  target:
+                    entity_id: switch.shellyplus2pm_fcb467a580a8_switch_1
+                - wait_template: "{{ is_state('switch.shellyplus2pm_fcb467a580a8_switch_1', desired) }}"
+                  timeout: "00:00:05"
+                  continue_on_timeout: true
+          until: "{{ repeat.index >= 2 or is_state('switch.shellyplus2pm_fcb467a580a8_switch_1', desired) }}"
+      - if: "{{ not is_state('switch.shellyplus2pm_fcb467a580a8_switch_1', desired) }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: adi_room_entrance_switch_fan_control
+              message: "Could not set switch.shellyplus2pm_fcb467a580a8_switch_1 to {{ desired }}."
 
 
   - alias: 'Adi room - Handle Bedside button actions'
@@ -311,24 +331,20 @@ automation:
   - alias: "Sync Adi night light with fan light"
     id: adi_room_sync_night_light_with_fan_light
     initial_state: true
+    mode: restart
     trigger:
       - platform: state
         entity_id: switch.shellyplus2pm_fcb467a580a8_switch_0
+        to: ["on", "off"]
       - platform: homeassistant
         event: start
+    variables:
+      desired: "{{ states('switch.shellyplus2pm_fcb467a580a8_switch_0') }}"
+    condition:
+      - condition: template
+        value_template: "{{ desired in ['on', 'off'] }}"
     action:
-      - action: >
-          {% if trigger.platform == 'homeassistant' %}
-            {% if states('switch.shellyplus2pm_fcb467a580a8_switch_0') == 'on' %}
-              switch.turn_on
-            {% else %}
-              switch.turn_off
-            {% endif %}
-          {% elif trigger.to_state.state == 'on' %}
-            switch.turn_on
-          {% elif trigger.to_state.state == 'off' %}
-            switch.turn_off
-          {% endif %}
+      - action: "switch.turn_{{ desired }}"
         entity_id:
           - switch.shelly1pmminig3_34b7da9275f0_switch_0
           - switch.adi_makeup_table_led

@@ -1,4 +1,8 @@
 ---
+input_boolean:
+  entrance_light_cleanup_pending:
+    name: Entrance light cleanup pending
+
 template:
   binary_sensor:
     - name: "Entrance sensors off for 2 Minutes"
@@ -27,17 +31,44 @@ automation:
           - condition: sun
             after: sunset
     action:
-      - action: homeassistant.turn_on
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.entrance_light_cleanup_pending
+      - action: switch.turn_on
         target:
           entity_id: switch.shellyplus2pm_fcb467a684e8_switch_1
-      - wait_for_trigger:
-          - platform: state
-            entity_id: binary_sensor.entrance_door_contact
-            to: 'off'
-      - delay: '00:01:00'
-      - action: homeassistant.turn_off
+
+  - alias: Finish entrance lighting after the door closes
+    id: entrance_finish_door_lighting
+    mode: restart
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: state
+        entity_id: binary_sensor.entrance_door_contact
+        to: ["on", "off"]
+      - platform: state
+        entity_id: input_boolean.entrance_light_cleanup_pending
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: input_boolean.entrance_light_cleanup_pending
+        state: "on"
+    action:
+      - wait_template: "{{ is_state('binary_sensor.entrance_door_contact', 'off') }}"
+        timeout: "00:15:00"
+        continue_on_timeout: false
+      - delay: "00:01:00"
+      - condition: state
+        entity_id: binary_sensor.entrance_door_contact
+        state: "off"
+        for: "00:01:00"
+      - action: switch.turn_off
         target:
           entity_id: switch.shellyplus2pm_fcb467a684e8_switch_1
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.entrance_light_cleanup_pending
 
   - alias: Alert on Nuki low battery
     id: entrance_nuki_low_battery_alert

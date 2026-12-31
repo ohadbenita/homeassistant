@@ -33,15 +33,6 @@ automation:
     condition:
       - condition: or
         conditions:
-          - condition: sun
-            before: sunrise
-            before_offset: "02:00:00"
-          - condition: sun
-            after: sunset
-            after_offset: "-01:00:00"
-
-      - condition: or
-        conditions:
           - condition: state
             entity_id: binary_sensor.kids_hallway_01_occupancy
             state: 'on'
@@ -65,12 +56,11 @@ automation:
 
     action:
       - choose:
-          # CASE 1: Between midnight and sunrise => Dimmer only
+          # CASE 1: Midnight through two hours after sunrise => Dimmer only
           - conditions:
               - condition: sun
                 before: sunrise
-              - condition: time
-                after: '00:00:00'
+                before_offset: "02:00:00"
             sequence:
               - action: light.turn_on
                 target:
@@ -83,8 +73,6 @@ automation:
               - condition: sun
                 after: sunset
                 after_offset: "-01:00:00"
-              - condition: time
-                before: '00:00:00'
             sequence:
               - action: homeassistant.turn_on
                 target:
