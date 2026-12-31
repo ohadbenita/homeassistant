@@ -145,7 +145,7 @@ template:
           {% if length is not none and grams_per_meter is not none %}
             {{ (length * grams_per_meter) | round(1) }}
           {% else %}
-            unknown
+            {{ none }}
           {% endif %}
       - name: "3D Print Projected Total Filament Weight"
         unique_id: 3d_print_projected_total_filament_weight
@@ -161,7 +161,7 @@ template:
           {% if used_weight is not none and progress is not none and progress > 0 %}
             {{ (used_weight * 100 / progress) | round(1) }}
           {% else %}
-            unknown
+            {{ none }}
           {% endif %}
 
   # Moonraker may zero progress as it pauses. Keep only positive readings
@@ -359,6 +359,15 @@ automation:
     action:
       # Moonraker can go unavailable before returning in standby at zero.
       - wait_template: "{{ is_number(states('sensor.creality_ender_v3_ke_progress')) }}"
+        timeout: "00:05:00"
+        continue_on_timeout: true
+      - if: "{{ not wait.completed }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: printer_progress_missing
+              message: "Printer progress has been unavailable for five minutes. Check Moonraker and the print."
+          - stop: No numeric reading to classify
       - condition: template
         # A successful job can reset directly from 99.999% to zero.
         value_template: >-

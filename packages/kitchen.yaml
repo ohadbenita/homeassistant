@@ -28,8 +28,29 @@ input_datetime:
 
 timer:
   dishwasher_timer:
+    restore: true
     duration: '01:00:00'
 
+
+script:
+  dishwasher_mark_unloaded:
+    alias: Finish dishwasher reminder
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.dishwasher_vacant
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.dishwasher_message_scheduled
+      - action: timer.cancel
+        target:
+          entity_id: timer.dishwasher_timer
+      - action: notify.mobile_app_ohadbenita
+        data:
+          title: Dishwasher Unloaded
+          message: >-
+            Roi unloaded the dishwasher after {{ ((now().timestamp()
+              - as_timestamp(states('input_datetime.dishwasher_timer_started'), now().timestamp())) / 60) | int }} minutes.
 
 automation:
   - alias: Water Leak detection
@@ -572,7 +593,7 @@ automation:
       - condition: template
         value_template: >
           {{ as_timestamp(now())
-            - as_timestamp(state_attr('automation.set_dishwasher_announcement_time','last_triggered'))
+            - as_timestamp(this.attributes.last_triggered | default(none), 0)
             | int > 7200 }}
       - condition: template
         value_template: >
@@ -583,6 +604,12 @@ automation:
               state_attr('person.roi_benita','longitude')
             ) < 120 }}
     action:
+      - action: timer.cancel
+        target:
+          entity_id: timer.dishwasher_timer
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.dishwasher_vacant
       - service: input_datetime.set_datetime
         target:
           entity_id: input_datetime.dishwasher_announcement_time
@@ -595,6 +622,7 @@ automation:
   # 2. Announce cycle completion and handle user response inline
   - alias: Announce Dishwasher Cycle Completion
     id: announce_dishwasher_cycle_completion
+    mode: restart
     initial_state: true
     trigger:
       - platform: time
@@ -612,18 +640,20 @@ automation:
       - condition: template
         value_template: >
           {{ as_timestamp(now())
-            - as_timestamp(state_attr('automation.announce_dishwasher_cycle_completion','last_triggered'))
+            - as_timestamp(this.attributes.last_triggered | default(none), 0)
             | int > 7200 }}
       - condition: state
         entity_id: input_boolean.dishwasher_message_scheduled
         state: 'on'
     action:
-      # 2.a Set up unique action IDs to avoid conflicts
       - variables:
-          # action_start: "{{ 'START_' ~ context.id }}"
-          # action_vacant: "{{ 'VACANT_' ~ context.id }}"
-          action_start: "START_TIMER"
-          action_vacant: "MARK_VACANT"
+          action_start: "{{ 'START_' ~ context.id }}"
+          action_vacant: "{{ 'VACANT_' ~ context.id }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.dishwasher_timer_started
+        data:
+          timestamp: "{{ now().timestamp() }}"
       # 2.b Send iOS actionable notification
       - action: notify.mobile_app_rois_iphone
         data:
@@ -648,57 +678,50 @@ automation:
             event_type: mobile_app_notification_action
             event_data:
               action: "{{ action_vacant }}"
-
-      # 2.d Start timer
-      - action: timer.start
-        target:
-          entity_id: timer.dishwasher_timer
-      - action: input_datetime.set_datetime
-        target:
-          entity_id: input_datetime.dishwasher_timer_started
-        data:
-          datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
-
-      # 2.e Perform the selected action
-      - choose:
-          - conditions: "{{ wait.trigger.event.data.action == 'MARK_VACANT' }}"
-            sequence:
-              - action: notify.mobile_app_ohadbenita
-                data:
-                  title: "Dishwasher Unloaded"
-                  message: >-
-                    Roi unloaded the dishwasher after {{ ((as_timestamp(now()) - as_timestamp(states('input_datetime.dishwasher_timer_started'))) / 60) | int }} minutes.
-
-              - action: timer.cancel
-                target:
-                  entity_id: timer.dishwasher_timer
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: input_boolean.dishwasher_vacant
-              - action: input_boolean.turn_off
-                target:
-                  entity_id: input_boolean.dishwasher_message_scheduled
+        timeout: "02:00:00"
+        continue_on_timeout: false
+      - condition: state
+        entity_id: binary_sensor.dishwasher_active
+        state: "off"
+      - if: "{{ wait.trigger.event.data.action == action_vacant }}"
+        then:
+          - action: script.dishwasher_mark_unloaded
+        else:
+          - action: timer.start
+            target:
+              entity_id: timer.dishwasher_timer
 
   # 3. When the 1 h timer finishes, remind Roi and notify Ohad
   - alias: Announce Dishwasher Timer Ended
     id: announce_dishwasher_timer_ended
+    mode: restart
     initial_state: true
     trigger:
       - platform: event
         event_type: timer.finished
         event_data:
           entity_id: timer.dishwasher_timer
+    condition:
+      - condition: state
+        entity_id: input_boolean.dishwasher_message_scheduled
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.dishwasher_active
+        state: "off"
     action:
+      - variables:
+          forgot: "{{ 'FORGOT_' ~ context.id }}"
+          done: "{{ 'DONE_' ~ context.id }}"
       - action: notify.mobile_app_rois_iphone
         data:
           title: Chore notifications
           message: "Please unload the dishwasher, this is the final reminder"
           data:
             actions:
-              - action: "FORGOT_TO_UNLOAD"
+              - action: "{{ forgot }}"
                 title: "I forgot again"
                 icon: "mdi:timer-outline"
-              - action: "UNLOAD_IS_DONE"
+              - action: "{{ done }}"
                 title: "Unloaded"
                 icon: "mdi:check-circle-outline"
 
@@ -706,27 +729,24 @@ automation:
           - platform: event
             event_type: mobile_app_notification_action
             event_data:
-              action: "FORGOT_TO_UNLOAD"
+              action: "{{ forgot }}"
           - platform: event
             event_type: mobile_app_notification_action
             event_data:
-              action: "UNLOAD_IS_DONE"
-
-      - choose:
-          - conditions: "{{ wait.trigger.event.data.action == 'UNLOAD_IS_DONE' }}"
-            sequence:
-              - action: notify.mobile_app_ohadbenita
-                data:
-                  title: "Dishwasher Unloaded"
-                  message: >-
-                    Roi unloaded the dishwasher after {{ ((as_timestamp(now()) - as_timestamp(states('input_datetime.dishwasher_timer_started'))) / 60) | int }} minutes.
-
-          - conditions: "{{ wait.trigger.event.data.action == 'FORGOT_TO_UNLOAD' }}"
-            sequence:
-              - action: notify.mobile_app_ohadbenita
-                data:
-                  title: Chore notifications
-                  message: "Roi didn't clear the dishwasher after one hour"
+              action: "{{ done }}"
+        timeout: "02:00:00"
+        continue_on_timeout: false
+      - condition: state
+        entity_id: binary_sensor.dishwasher_active
+        state: "off"
+      - if: "{{ wait.trigger.event.data.action == done }}"
+        then:
+          - action: script.dishwasher_mark_unloaded
+        else:
+          - action: notify.mobile_app_ohadbenita
+            data:
+              title: Chore notifications
+              message: "Roi didn't clear the dishwasher after one hour"
 
 
   - alias: "Kitchen - Shutter button actions"

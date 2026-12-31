@@ -208,7 +208,8 @@ main() {
 
   WORKTREE_DIR="$(mktemp -d /tmp/ha-sync-check.XXXXXX)"
   log "Validating $upstream in temporary checkout"
-  git --work-tree="$WORKTREE_DIR" checkout -f "$target" -- .
+  # Export the complete candidate without touching the live index.
+  git archive "$upstream" | tar -x -C "$WORKTREE_DIR"
   run_ha_config_check "$WORKTREE_DIR"
 
   log "Validation passed. Resetting to $upstream"
