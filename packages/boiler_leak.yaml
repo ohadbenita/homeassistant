@@ -4,23 +4,35 @@ automation:
     id: boiler_possible_leak_alert_while_away_in_summer
     mode: single
     trigger:
-      - platform: numeric_state
-        entity_id: sensor.temperature_sensor_temperature
-        below: 50
-        for:
-          minutes: 10
+      - platform: template
+        value_template: &summer_low >-
+          {{ now().month in [6, 7, 8, 9]
+             and is_state('input_boolean.away_mode', 'on')
+             and states('sensor.temperature_sensor_temperature') | float(100) < 50 }}
+        for: "00:10:00"
+      - platform: homeassistant
+        event: start
+        id: startup
     condition:
-      - condition: state
-        entity_id: input_boolean.away_mode
-        state: "on"
       - condition: template
-        value_template: "{{ now().month in [6, 7, 8, 9] }}"
+        value_template: *summer_low
     action:
+      - if: "{{ trigger.id == 'startup' }}"
+        then:
+          - wait_template: >-
+              {{ not is_state('input_boolean.away_mode', 'on')
+                 or states('sensor.temperature_sensor_temperature') | float(100) >= 50 }}
+            timeout: "00:10:00"
+            continue_on_timeout: true
+          - condition: template
+            value_template: "{{ not wait.completed }}"
+          - condition: template
+            value_template: *summer_low
       - action: notify.send_message
         data:
           entity_id: notify.telegram_bot_659000495_155103022
           title: "Boiler possible leak"
           message: >-
-            Boiler temperature dropped below 50°C while away during summer.
+            Boiler temperature is below 50°C while away during summer.
             Current temperature is {{ states('sensor.temperature_sensor_temperature') }}°C.
             This may indicate hot water is continuously leaving the boiler, possibly from a leak.

@@ -66,6 +66,8 @@ script:
                       or seasons_text | regex_match('^\s*\d+(\s*,\s*\d+)*\s*$', ignorecase=False)) }}
             sequence:
               - action: rest_command.jellyseerr_request_tv
+                response_variable: response
+                continue_on_error: true
                 data:
                   tmdb_id: "{{ tmdb_id }}"
                   is_4k: "{{ is_4k }}"
@@ -75,7 +77,19 @@ script:
                 data:
                   title: "Jellyseerr"
                   message: >-
-                    Request sent • TV TMDB={{ tmdb_id }}
+                    {% set result = response | default({}, true) %}
+                    {% set status = result.get('status', 0) | int(0) %}
+                    {% set body = result.get('content', {}) %}
+                    {% if status == 409 or (body is mapping and 'already' in body.get('message', '') | lower) %}
+                      Already requested
+                    {% elif 200 <= status < 300 and body is mapping and body.get('id') %}
+                      Accepted request #{{ body.id }}
+                    {% elif status >= 400 %}
+                      Rejected (HTTP {{ status }})
+                    {% else %}
+                      Request unconfirmed. Check Jellyseerr
+                    {% endif %}
+                    • TV TMDB={{ tmdb_id }}
                     • 4K={{ is_4k }}
                     • {{ 'All seasons' if request_all else 'Seasons: ' ~ seasons_text }}
                   notification_id: jellyseerr_request_status

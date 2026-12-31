@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 # Purpose:
 #   1. Retrieve JSON listing of timelapse files from Moonraker
 #   2. Filter to only .mp4 files (ignore .zip, .jpg, etc.)
@@ -19,7 +21,7 @@ MOONRAKER_PORT="4409"
 HA_WWW_PATH="/config/www"
 
 # 1) Get the JSON listing from the timelapse root
-JSON=$(curl -s "http://${MOONRAKER_HOST}:${MOONRAKER_PORT}/server/files/list?root=timelapse")
+JSON=$(curl --fail --silent --show-error --max-time 10 "http://${MOONRAKER_HOST}:${MOONRAKER_PORT}/server/files/list?root=timelapse")
 if [ -z "$JSON" ]; then
   echo "Error: Could not retrieve timelapse list from Moonraker."
   exit 1
@@ -47,16 +49,12 @@ echo "Newest timelapse MP4 (trimmed): '$LATEST_MP4'"
 # 4) URL-encode the filename in case it contains spaces or special chars
 ENCODED_MP4=$(printf '%s' "$LATEST_MP4" | jq -sRr @uri)
 
-# 5) Download using the direct "/server/files/timelapse/<ENCODED_MP4>" path
-#    Save it locally with the original (trimmed) filename
-curl -v -o "${HA_WWW_PATH}/3d_print_latest_timelapse.mp4" \
-  "http://${MOONRAKER_HOST}:${MOONRAKER_PORT}/server/files/timelapse/${ENCODED_MP4}" 2>&1 &
-
-if [ $? -eq 0 ]; then
-  echo "Downloaded to: ${HA_WWW_PATH}/${LATEST_MP4}"
-else
-  echo "Failed to download the timelapse file."
-  exit 1
-fi
-
-exit 0
+# Publish only a complete, successful transfer on the same filesystem.
+destination="${HA_WWW_PATH}/3d_print_latest_timelapse.mp4"
+temporary="$(mktemp "${destination}.XXXXXX")"
+trap 'rm -f "$temporary"' EXIT
+curl --fail --silent --show-error --max-time 45 -o "$temporary" \
+  "http://${MOONRAKER_HOST}:${MOONRAKER_PORT}/server/files/timelapse/${ENCODED_MP4}"
+test -s "$temporary"
+mv -f "$temporary" "$destination"
+echo "Downloaded to: $destination"

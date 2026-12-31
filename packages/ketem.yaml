@@ -177,18 +177,31 @@ automation:
   - id: ketem_close_lock_temporarily_when_we_go_out
     alias: Ketem - close lock temporarily when we go out
     initial_state: true
-    mode: queued
+    mode: single
 
     trigger:
       - platform: state
         entity_id: input_boolean.turn_everything_off_started
         to: 'on'
 
+    condition:
+      - condition: state
+        entity_id: lock.entrance_door_locked_in
+        state: unlocked
     action:
       - action: lock.lock
         entity_id: lock.entrance_door_locked_in
 
+      - wait_template: "{{ is_state('lock.entrance_door_locked_in', 'locked') }}"
+        timeout: "00:00:20"
+        continue_on_timeout: false
+      - variables:
+          locked_at: "{{ states.lock.entrance_door_locked_in.last_changed.isoformat() }}"
       - delay: '00:05:00'
+      - condition: template
+        value_template: >-
+          {{ is_state('lock.entrance_door_locked_in', 'locked')
+             and states.lock.entrance_door_locked_in.last_changed.isoformat() == locked_at }}
 
       - action: lock.unlock
         entity_id: lock.entrance_door_locked_in
@@ -223,7 +236,22 @@ automation:
         target:
           entity_id: climate.living_room_ac_smartair
 
-      - delay: '00:15:00'
+      - wait_template: "{{ has_value('climate.living_room_ac_smartair') and not is_state('climate.living_room_ac_smartair', 'off') }}"
+        timeout: "00:00:30"
+        continue_on_timeout: false
+      - variables:
+          started: "{{ states.climate.living_room_ac_smartair.last_changed.isoformat() }}"
+          setpoint: "{{ state_attr('climate.living_room_ac_smartair', 'temperature') }}"
+          fan: "{{ state_attr('climate.living_room_ac_smartair', 'fan_mode') }}"
+      - wait_template: >-
+          {{ not is_state('input_boolean.away_mode', 'on')
+             or states.climate.living_room_ac_smartair.last_changed.isoformat() != started
+             or state_attr('climate.living_room_ac_smartair', 'temperature') != setpoint
+             or state_attr('climate.living_room_ac_smartair', 'fan_mode') != fan }}
+        timeout: "00:15:00"
+        continue_on_timeout: true
+      - condition: template
+        value_template: "{{ not wait.completed and is_state('input_boolean.away_mode', 'on') }}"
 
       - action: climate.turn_off
         target:
