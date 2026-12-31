@@ -66,7 +66,7 @@ template:
     - name: master_bedroom_lights
       state: >-
         {{
-          is_state('switch.master_bedroom_spots', 'on') and
+          is_state('switch.master_bedroom_spots', 'on') or
           is_state('switch.shellyplus2pm_fcb4670e673c_switch_0', 'on')
         }}
       turn_on:
@@ -143,28 +143,36 @@ automation:
         entity_id: switch.shelly1pmminig3_34b7da8da318_switch_0
 
 
-  - alias: "Toggle spots on switch change"
+  - alias: "Set spots from wall switch position"
     id: master_bedroom_spots_toggle_on_switch_change
     initial_state: true
+    mode: restart
     trigger:
       - platform: state
         entity_id: switch.shellyplus2pm_fcb4670e673c_switch_1
-        from: 'on'
-        to: 'off'
-      - platform: state
-        entity_id: switch.shellyplus2pm_fcb4670e673c_switch_1
-        from: 'off'
-        to: 'on'
-
-    # condition:
-    #   - condition: time
-    #     before: '23:00:00'
-    #     after: '08:00:00'
-
+        from: ["off", "on"]
+        to: ["on", "off"]
     action:
-      - action: switch.toggle
-        target:
-          entity_id: switch.master_bedroom_spots
+      - variables:
+          desired: "{{ trigger.to_state.state }}"
+      - repeat:
+          sequence:
+            - if: "{{ not is_state('switch.master_bedroom_spots', desired) }}"
+              then:
+                - action: "switch.turn_{{ desired }}"
+                  continue_on_error: true
+                  target:
+                    entity_id: switch.master_bedroom_spots
+                - wait_template: "{{ is_state('switch.master_bedroom_spots', desired) }}"
+                  timeout: "00:00:05"
+                  continue_on_timeout: true
+          until: "{{ repeat.index >= 2 or is_state('switch.master_bedroom_spots', desired) }}"
+      - if: "{{ not is_state('switch.master_bedroom_spots', desired) }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: master_bedroom_spots_toggle_on_switch_change
+              message: "Could not set switch.master_bedroom_spots to {{ desired }}."
 
 
   - alias: "Master bedroom bedside switch 01 - open shutters"

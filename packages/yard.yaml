@@ -613,13 +613,33 @@ automation:
   - alias: "Sync front lawn flood light with roof 2 switch"
     id: yard_sync_front_lawn_flood_light_with_roof_2_switch
     initial_state: true
+    mode: restart
     trigger:
       - platform: state
         entity_id: switch.roof_lights_output_1
-
+        from: ["off", "on"]
+        to: ["on", "off"]
     action:
-      - action: switch.toggle
-        entity_id: switch.shelly1pmminig3_34b7dac9ea68_switch_0
+      - variables:
+          desired: "{{ trigger.to_state.state }}"
+      - repeat:
+          sequence:
+            - if: "{{ not is_state('switch.shelly1pmminig3_34b7dac9ea68_switch_0', desired) }}"
+              then:
+                - action: "switch.turn_{{ desired }}"
+                  continue_on_error: true
+                  target:
+                    entity_id: switch.shelly1pmminig3_34b7dac9ea68_switch_0
+                - wait_template: "{{ is_state('switch.shelly1pmminig3_34b7dac9ea68_switch_0', desired) }}"
+                  timeout: "00:00:05"
+                  continue_on_timeout: true
+          until: "{{ repeat.index >= 2 or is_state('switch.shelly1pmminig3_34b7dac9ea68_switch_0', desired) }}"
+      - if: "{{ not is_state('switch.shelly1pmminig3_34b7dac9ea68_switch_0', desired) }}"
+        then:
+          - action: persistent_notification.create
+            data:
+              notification_id: yard_sync_front_lawn_flood_light_with_roof_2_switch
+              message: "Could not set switch.shelly1pmminig3_34b7dac9ea68_switch_0 to {{ desired }}."
 
 
   - alias: "Restart house sign light when front lawn disconnects"
@@ -628,11 +648,19 @@ automation:
       - platform: state
         entity_id: switch.shelly1pmminig3_34b7dac9ea68_switch_0
         to: unavailable
+        for: "00:01:00"
     action:
+      - condition: state
+        entity_id: sensor.oref_alert_lehavim
+        state: "ok"
       - action: button.press
+        continue_on_error: true
         target:
           entity_id: button.shelly1pmminig3_34b7da8f8b78_reboot
       - delay: "00:00:15"
+      - condition: state
+        entity_id: switch.shelly1pmminig3_34b7dac9ea68_switch_0
+        state: unavailable
       - action: homeassistant.reload_config_entry
         data:
           entry_id: "{{ config_entry_id('switch.shelly1pmminig3_34b7dac9ea68_switch_0') }}"
