@@ -118,7 +118,6 @@ template:
         {{
           is_state('lock.entrance_door', 'locked') and
           is_state('lock.kids_bathroom_door', 'locked') and
-          is_state('lock.clinic_door', 'locked') and
           is_state('lock.kitchen_door', 'locked')
         }}
       lock:
@@ -128,7 +127,6 @@ template:
             - lock.entrance_door
             - lock.kids_bathroom_door
             - lock.kitchen_door
-            - lock.clinic_door
       unlock:
         action: lock.unlock
         target:
@@ -136,7 +134,6 @@ template:
             - lock.entrance_door
             - lock.kids_bathroom_door
             - lock.kitchen_door
-            - lock.clinic_door
 
 
 automation:
