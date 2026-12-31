@@ -729,20 +729,29 @@ automation:
 
   - alias: Dismiss OCPP integration notifications
     id: ha_dismiss_ocpp_integration_notifications
-    mode: queued
+    mode: parallel
     max: 10
     trigger:
       - platform: persistent_notification
+        update_type:
+          - added
+          - updated
 
     condition:
       - condition: template
-        value_template: "{{ \"ocpp integration\" in trigger.notification.title | lower }}"
+        value_template: "{{ 'ocpp integration' in trigger.notification.title | lower }}"
 
     action:
-      - delay:
-          hours: 0
-          seconds: 10
-          milliseconds: 0
+      - if:
+          - condition: template
+            value_template: >-
+              {{ trigger.notification.message | trim not in [
+                'Security event notification received: SettingSystemTime',
+                'Security event notification received: StartupOfTheDevice'
+              ] }}
+        then:
+          - delay:
+              seconds: 10
       - service: persistent_notification.dismiss
         data:
           notification_id: "{{ trigger.notification.notification_id }}"
