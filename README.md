@@ -91,6 +91,7 @@ The [GitHub Actions workflow](./.github/workflows/validate_hass_configuration.ym
 
 The live-sync automation and status sensors are defined in [packages/github_sync.yaml](./packages/github_sync.yaml); the sync script is [scripts/sync_from_git.sh](./scripts/sync_from_git.sh). It fetches the configured branch, checks the candidate configuration before applying it, and reports sync status in www/github_sync_status.json. The workflow waits for the live instance to report the commit it requested.
 
-## Additional guide
+## Additional guides
 
+- [OpenCUPS print server and Wi-Fi recovery](./docs/opencups.md)
 - [Raspberry Pi USB camera to RTSP with MediaMTX](./docs/rpi-mediamtx-usb-camera.md)
