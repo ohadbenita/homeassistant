@@ -194,6 +194,14 @@ automation:
           }}
 
     action:
+      - action: telegram_bot.send_message
+        continue_on_error: true
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          title: "Alert: Water heater malfunction"
+          message: "Please check the heater display"
+
       - action: camera.snapshot
         data:
           entity_id: camera.gas_heater_cam_gas_heater_esp32_cam
@@ -201,17 +209,10 @@ automation:
 
       - delay: '00:00:02'
 
-      - action: notify.send_message
+      - action: telegram_bot.send_photo
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
-          title: "Alert: Water heater malfunction"
-          message: "Please check the heater display"
-          data:
-            photo:
-              - file: "/config/snapshots/gas_heater_cam_gas_heater_esp32_cam_snapshot.jpg"
-                caption: >-
-                  [View Live Feed]({{ states('sensor.ha_base_url') }}/api/camera_proxy/camera.gas_heater_cam_gas_heater_esp32_cam?token={{ state_attr('camera.gas_heater_cam_gas_heater_esp32_cam', 'access_token') }})
-                parse_mode: markdown
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          file: "/config/snapshots/gas_heater_cam_gas_heater_esp32_cam_snapshot.jpg"
 
 
   - alias: Cloak Room Breaker Panel Contact Controls Fan

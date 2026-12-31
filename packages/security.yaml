@@ -189,22 +189,25 @@ automation:
           entity_id: input_text.person_detection_snapshot_filename
           value: >-
             {{ '/config/snapshots/person_detection_' + now().strftime('%Y_%m_%d_%H_%M') + '.jpg' }}
+      - action: telegram_bot.send_message
+        continue_on_error: true
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          title: "Security - human presence detected"
+          message: >-
+            Presence detected @ {{ trigger.entity_id.split('.')[1].replace('_person', '').replace('_', ' ') | title }}
+
       - action: camera.snapshot
         data:
           entity_id: camera.main_entrance_clear
           filename: "{{ states('input_text.person_detection_snapshot_filename') }}"
       - delay:
           seconds: 1
-      - action: notify.send_message
+      - action: telegram_bot.send_photo
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
-          title: "Security - human presence detected"
-          message: >-
-            Presence detected @ {{ trigger.entity_id.split('.')[1].replace('_person', '').replace('_', ' ') | title }}
-          data:
-            photo:
-              - file: "{{ states('input_text.person_detection_snapshot_filename') }}"
-                caption: Snapshot taken at {{ trigger.entity_id.split('.')[1].replace('_person', '').replace('_', ' ') | title }}
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          file: "{{ states('input_text.person_detection_snapshot_filename') }}"
 
 
   - alias: "Security - Lock all doors in the night"

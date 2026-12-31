@@ -812,6 +812,14 @@ automation:
           }}
 
     action:
+      - action: telegram_bot.send_message
+        continue_on_error: true
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          title: "Alert: Watering leakage detected"
+          message: "Possible irrigation leakage detected in the backyard"
+
       - action: camera.snapshot
         data:
           entity_id: camera.backyard_pano_snapshots_clear
@@ -819,17 +827,10 @@ automation:
 
       - delay: '00:00:02'
 
-      - action: notify.send_message
+      - action: telegram_bot.send_photo
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
-          title: "Alert: Watering leakage detected"
-          message: "Possible irrigation leakage detected in the backyard"
-          data:
-            photo:
-              - file: "/config/snapshots/backyard_watering_leakage_snapshot.jpg"
-                caption: >-
-                  [View Live Feed]({{ states('sensor.ha_base_url') }}/api/camera_proxy/camera.backyard_pano_snapshots_clear?token={{ state_attr('camera.backyard_pano_snapshots_clear', 'access_token') }})
-                parse_mode: markdown
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          file: "/config/snapshots/backyard_watering_leakage_snapshot.jpg"
 
 
   - alias: "Remind to open south yard watering faucets when summer time starts"
@@ -853,14 +854,14 @@ automation:
         data:
           timestamp: "{{ (now().timestamp() + 7 * 86400) | int }}"
 
-      - action: notify.send_message
+      - action: telegram_bot.send_message
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
           title: "South yard trees"
           message: "Summer time has started. Please open the physical watering faucets for the south yard trees. Acknowledge when done."
-          data:
-            inline_keyboard:
-              - "Acknowledge:/ack_south_yard_tree_drip_line"
+          inline_keyboard:
+            - "Acknowledge:/ack_south_yard_tree_drip_line"
 
   - alias: "Repeat south yard faucet reminder weekly"
     id: irrigation_repeat_south_yard_faucet_reminder
@@ -882,14 +883,14 @@ automation:
              as_timestamp(states('input_datetime.south_yard_tree_faucets_next_reminder'), 0) }}
 
     action:
-      - action: notify.send_message
+      - action: telegram_bot.send_message
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
           title: "South yard trees"
           message: "Reminder: please open the physical watering faucets for the south yard trees, then acknowledge."
-          data:
-            inline_keyboard:
-              - "Acknowledge:/ack_south_yard_tree_drip_line"
+          inline_keyboard:
+            - "Acknowledge:/ack_south_yard_tree_drip_line"
 
       - action: input_datetime.set_datetime
         target:

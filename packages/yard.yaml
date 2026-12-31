@@ -968,6 +968,15 @@ automation:
         above: 65
 
     action:
+      - action: telegram_bot.send_message
+        continue_on_error: true
+        data:
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          title: "Alert: Laundry is out"
+          message: >-
+            please consider bringing it into the house
+
       - action: camera.snapshot
         data:
           entity_id: camera.kitchen_path_snapshots_clear
@@ -975,18 +984,10 @@ automation:
 
       - delay: '00:00:02'
 
-      - action: notify.send_message
+      - action: telegram_bot.send_photo
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
-          title: "Alert: Laundry is out"
-          message: >-
-            please consider bringing it into the house
-          data:
-            photo:
-              - file: "/config/snapshots/kitchen_path_camera_clear_snapshot.jpg"
-                caption: >-
-                  **Alert**: Laundry is out - [View Live Feed]({{ states('sensor.ha_base_url') }}/api/camera_proxy/camera.kitchen_path_snapshots_clear?token={{ state_attr('camera.kitchen_path_snapshots_clear', 'access_token') }})
-                parse_mode: markdown
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          file: "/config/snapshots/kitchen_path_camera_clear_snapshot.jpg"
 
 
   - alias: "Turn clinic door flood light on when south yard person is detected"

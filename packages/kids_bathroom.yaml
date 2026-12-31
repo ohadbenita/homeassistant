@@ -40,18 +40,33 @@ automation:
 
   - alias: Kids bathroom water Leak detection
     id: kids_bathroom_water_leak_detection
-    initial_state: false
+    initial_state: true
+    mode: queued
     trigger:
-      - entity_id:
+      - platform: homeassistant
+        event: start
+      - platform: state
+        entity_id: &leak_sensors
           - binary_sensor.kids_bathroom_water_leak
           - binary_sensor.washing_machine_water_leak
-        platform: state
         to: 'on'
     action:
-      - action: notify.send_message
+      - variables:
+          sensors: *leak_sensors
+          wet: >-
+            {{ [trigger.entity_id] if trigger.platform == 'state'
+               else sensors | select('is_state', 'on') | list }}
+      - condition: template
+        value_template: "{{ wet | count > 0 }}"
+      - action: telegram_bot.send_message
+        continue_on_error: true
         data:
-          entity_id: notify.telegram_bot_659000495_155103022
-          message: "Water leak has been detected @ {{ trigger.from_state.attributes.friendly_name }} !!!"
+          chat_id: !secret telegram_homeassistant_notifications_chat_id
+          parse_mode: plain_text
+          message: "Water leak detected at {{ wet | join(', ') }}"
+      - action: notify.mobile_app_ohadbenita
+        data:
+          message: "Water leak detected at {{ wet | join(', ') }}"
 
 
   - alias: "Turn off kids bathroom lights when no motion is detected"
