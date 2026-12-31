@@ -1,0 +1,38 @@
+---
+lock_and_verify_doors:
+  alias: Lock and verify doors
+  mode: queued
+  sequence:
+    - variables:
+        doors: >-
+          {{ ['lock.entrance_door', 'lock.kitchen_door', 'lock.kids_bathroom_door']
+             + (['lock.clinic_door'] if include_clinic | default(false) else []) }}
+    - repeat:
+        sequence:
+          - repeat:
+              for_each: "{{ doors | reject('is_state', 'locked') | list }}"
+              sequence:
+                - if: >-
+                    {{ repeat.item == 'lock.clinic_door'
+                       or is_state('binary_sensor.' ~ repeat.item.split('.')[1] ~ '_contact', 'off') }}
+                  then:
+                    - action: lock.lock
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ repeat.item }}"
+          - wait_template: "{{ doors | reject('is_state', 'locked') | list | count == 0 }}"
+            timeout: "00:00:05"
+            continue_on_timeout: true
+        until: "{{ repeat.index >= 3 or doors | reject('is_state', 'locked') | list | count == 0 }}"
+    - variables:
+        failed: "{{ doors | reject('is_state', 'locked') | list }}"
+    - if: "{{ failed | count > 0 }}"
+      then:
+        - action: persistent_notification.create
+          data:
+            notification_id: lock_verification
+            message: "Locking unconfirmed at {{ now() }} — {{ failed | join(', ') }}"
+        - action: notify.mobile_app_ohadbenita
+          continue_on_error: true
+          data:
+            message: "Check doors. Locking unconfirmed for {{ failed | join(', ') }}"

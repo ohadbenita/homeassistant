@@ -74,6 +74,10 @@ automation:
         for:
           minutes: 5
 
+      - condition: state
+        entity_id: sensor.oref_alert_lehavim
+        state: "ok"
+
     action:
       - action: homeassistant.turn_off
         entity_id:
@@ -81,54 +85,38 @@ automation:
           - switch.shellyplus2pm_a0a3b3682b10_switch_1  # Piano
 
 
-  - alias: "Control shelter light with 15 min off delay"
+  - alias: "Turn off shelter main after 30 minutes without motion"
     id: basement_control_shelter_light_with_off_delay
     initial_state: true
-    mode: restart
     trigger:
       - platform: state
         entity_id: binary_sensor.occupancy_sensor_fe31_occupancy
         to: 'off'
-        for: "00:30:00"
-      - platform: homeassistant
-        event: start
-
+        for:
+          minutes: 30
+    condition:
+      - condition: state
+        entity_id: sensor.oref_alert_lehavim
+        state: "ok"
     action:
-      - if:
-          - condition: state
-            entity_id: binary_sensor.occupancy_sensor_fe31_occupancy
-            state: 'on'
-        then:
-          - service: homeassistant.turn_on
-            entity_id: switch.shelly1pmminig3_34b7da8a0338_switch_0
-        else:
-          - service: homeassistant.turn_off
-            entity_id: switch.shelly1pmminig3_34b7da8a0338_switch_0
+      - action: switch.turn_off
+        target:
+          entity_id: switch.shelly1pmminig3_34b7da8a0338_switch_0
 
-
-  - alias: "Control shelter corridor light with 5 min off delay"
+  - alias: "Turn off shelter corridor after 5 minutes without motion"
     id: basement_control_shelter_corridor_light_with_off_delay
     initial_state: true
-    mode: restart
     trigger:
-      # - platform: state
-      #   entity_id: binary_sensor.occupancy_sensor_34f8_occupancy
-      #   to: 'on'
       - platform: state
         entity_id: binary_sensor.occupancy_sensor_34f8_occupancy
         to: 'off'
-        for: "00:05:00"
-      - platform: homeassistant
-        event: start
-
+        for:
+          minutes: 5
+    condition:
+      - condition: state
+        entity_id: sensor.oref_alert_lehavim
+        state: "ok"
     action:
-      - if:
-          - condition: state
-            entity_id: binary_sensor.occupancy_sensor_34f8_occupancy
-            state: 'on'
-        then:
-          - service: homeassistant.turn_on
-            entity_id: switch.shelly1pmminig3_34b7da8b78c4_switch_0
-        else:
-          - service: homeassistant.turn_off
-            entity_id: switch.shelly1pmminig3_34b7da8b78c4_switch_0
+      - action: switch.turn_off
+        target:
+          entity_id: switch.shelly1pmminig3_34b7da8b78c4_switch_0

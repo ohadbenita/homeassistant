@@ -220,13 +220,14 @@ automation:
       - platform: time
         at: '00:00:00'
 
+      - platform: time
+        at: '01:00:00'
+
     action:
-      - action: lock.lock
-        entity_id:
-          - lock.entrance_door
-          - lock.kids_bathroom_door
-          - lock.kitchen_door
-          - lock.clinic_door
+      - action: script.lock_and_verify_doors
+        data:
+          include_clinic: true
+
 
   - alias: Disarm alarm when we are back
     id: security_disarm_alarm_when_entrance_door_is_unlocked

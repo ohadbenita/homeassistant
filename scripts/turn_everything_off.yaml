@@ -193,31 +193,28 @@ turn_everything_off_start_parking_light:
 turn_everything_off:
   alias: 'Turn Everything Off Script'
   sequence:
+    - action: input_boolean.turn_on
+      entity_id:
+        - input_boolean.turn_everything_off_started
+        - input_boolean.turn_everything_off_failed
+
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Starting shutdown'
         progress: 5
         color: '#2196F3'
         icon: mdi:home-export-outline
 
-    - action: input_boolean.turn_on
-      entity_id:
-        - input_boolean.turn_everything_off_started
-        - input_boolean.turn_everything_off_failed
-
-    - variables:
-        lights_to_turn_off: >-
-          {% set lights = expand('group.all_lights') | map(attribute='entity_id') | list %}
-          {{ lights | reject('equalto', 'switch.shelly1pmminig3_34b7dac88574_switch_0') | list
-             if is_state('sun.sun', 'below_horizon') else lights }}
-
     - if: "{{ is_state('sun.sun', 'below_horizon') }}"
       then:
         - action: switch.turn_on
+          continue_on_error: true
           target:
             entity_id: switch.shellyplus2pm_fcb467a684e8_switch_1
         # Start the parking light without blocking the rest of the shutdown.
         - action: script.turn_on
+          continue_on_error: true
           target:
             entity_id: script.turn_everything_off_start_parking_light
 
@@ -237,12 +234,14 @@ turn_everything_off:
           ] | random }}
 
     - action: script.alexa_notification
+      continue_on_error: true
       data:
         alexa_device: media_player.kitchen_echo
         volume: 0.3
         message: "Goodbye, {{ funny_suffix }}"
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Goodbye announced'
         progress: 15
@@ -259,9 +258,16 @@ turn_everything_off:
     - action: homeassistant.turn_off
       continue_on_error: true
       target:
-        entity_id: "{{ lights_to_turn_off }}"
+        entity_id: >-
+          {% set lights = expand('group.all_lights') | map(attribute='entity_id') | list %}
+          {% if not is_state('sensor.oref_alert_lehavim', 'ok') %}
+            {% set lights = lights | reject('in', state_attr('group.shelter_lighting', 'entity_id') or lights) | list %}
+          {% endif %}
+          {{ lights | reject('equalto', 'switch.shelly1pmminig3_34b7dac88574_switch_0') | list
+             if is_state('sun.sun', 'below_horizon') else lights }}
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Turning off AC and lights'
         progress: 25
@@ -285,72 +291,60 @@ turn_everything_off:
 
     # 1) First set ONLY the small shutters
     - action: cover.set_cover_position
+      continue_on_error: true
       target:
         entity_id: group.public_space_small_shutters
       data:
         position: "{{ target_pos | int }}"
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Closing small shutters'
         progress: 40
         color: '#2196F3'
         icon: mdi:blinds
 
-    # 2) Wait for either:
-    #    - The entrance door is closed for 30s
-    #    - OR no one is home for 10s
-    - action: script.turn_everything_off_live_activity
-      data:
-        message: 'Waiting for exit'
-        progress: 55
-        color: '#FFC107'
-        icon: mdi:timer-sand
-
-    - wait_for_trigger:
-        - platform: state
-          entity_id: binary_sensor.entrance_door_contact
-          to: 'off'
-          for:
-            seconds: 30
-        - platform: numeric_state
-          entity_id: sensor.people_at_home
-          below: 1
-          for:
-            seconds: 10
-      timeout: "00:05:00"
-      continue_on_timeout: true
+    # Evaluate existing states as well as transitions. Bound the exit delay.
+    - repeat:
+        sequence:
+          - delay: "00:00:05"
+        until: >-
+          {{ repeat.index >= 60
+             or (is_state('binary_sensor.entrance_door_contact', 'off')
+                 and (now() - states.binary_sensor.entrance_door_contact.last_changed).total_seconds() >= 30)
+             or (is_state('sensor.people_at_home', '0')
+                 and (now() - states.sensor.people_at_home.last_changed).total_seconds() >= 10) }}
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Locking doors'
         progress: 65
         color: '#FFC107'
         icon: mdi:door-closed-lock
 
-    # Lock doors
-    - action: lock.lock
-      target:
-        entity_id:
-          - lock.entrance_door
-          - lock.kitchen_door
-          - lock.kids_bathroom_door
+    - action: script.lock_and_verify_doors
+      continue_on_error: true
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
-        message: 'Doors locked'
+        message: "{{ 'Doors locked' if is_state('lock.entrance_door', 'locked') and is_state('lock.kitchen_door', 'locked') and is_state('lock.kids_bathroom_door', 'locked') else 'Check door locks' }}"
         progress: 75
         color: '#2196F3'
         icon: mdi:lock-check
 
     # 3) Now set ALL public-space shutters using the same computed target
     - action: cover.set_cover_position
+      continue_on_error: true
       target:
         entity_id: group.public_space_shutters
       data:
         position: "{{ target_pos | int }}"
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Closing main shutters'
         progress: 85
@@ -359,12 +353,14 @@ turn_everything_off:
 
     # 3) Now set ALL second-floor shutters using the same computed target
     - action: cover.set_cover_position
+      continue_on_error: true
       target:
         entity_id: group.second_floor_shutters
       data:
         position: "{{ target_pos | int }}"
 
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Closing upstairs shutters'
         progress: 95
@@ -373,7 +369,8 @@ turn_everything_off:
 
     # Finish any in-flight startup before switching off the light and its relay.
     - wait_template: "{{ is_state('script.turn_everything_off_start_parking_light', 'off') }}"
-
+      timeout: "00:01:30"
+      continue_on_timeout: true
     - action: light.turn_off
       target:
         entity_id: light.parking_flood_light
@@ -385,12 +382,19 @@ turn_everything_off:
           - switch.shellyplus2pm_fcb467a684e8_switch_1
 
     - action: input_boolean.turn_off
-      entity_id: input_boolean.turn_everything_off_failed
-
-    - action: input_boolean.turn_off
       entity_id: input_boolean.turn_everything_off_started
 
+    - condition: state
+      entity_id:
+        - lock.entrance_door
+        - lock.kitchen_door
+        - lock.kids_bathroom_door
+      state: locked
+    - action: input_boolean.turn_off
+      entity_id: input_boolean.turn_everything_off_failed
+
     - action: script.turn_everything_off_live_activity
+      continue_on_error: true
       data:
         message: 'Shutdown complete'
         progress: 100

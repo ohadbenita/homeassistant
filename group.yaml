@@ -78,3 +78,11 @@ second_floor_shutters:
     - cover.master_bedroom_main_window
     - cover.shellyplus2pm_e465b8f38f54  # # master bedroom left window
     - cover.master_bedroom_bed_right_shutter_master_bedroom_right_window_shutter
+
+shelter_lighting:
+  entities:
+    - switch.shelly1pmminig3_34b7da8a0338_switch_0
+    - switch.shelly1pmminig3_34b7da8b78c4_switch_0
+    - switch.shellyplus2pm_a0a3b3682b10_switch_0
+    - switch.shellyplus2pm_a0a3b3682b10_switch_1
+    - switch.shelly1pmminig3_34b7da8f8b78_switch_0
