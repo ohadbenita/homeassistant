@@ -110,11 +110,19 @@ automation:
           conditions:
             - condition: template
               value_template: >
-                {{ forecasts['weather.openweathermap']['forecast']
-                  | selectattr('precipitation_probability', 'gt', 75)
-                  | selectattr('precipitation', 'gt', 5)
-                  | list | length > 0
-                }}
+                {% set start = now().timestamp() %}
+                {% set ns = namespace(wet=false, valid=false) %}
+                {% for row in forecasts.get('weather.openweathermap', {}).get('forecast', []) %}
+                  {% set ts = as_timestamp(row.datetime | default(none), 0) %}
+                  {% if start <= ts < start + 12 * 3600 %}
+                    {% set ns.valid = true %}
+                    {% if row.precipitation_probability | default(0) | float(0) > 75
+                          and row.precipitation | default(0) | float(0) > 5 %}
+                      {% set ns.wet = true %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.wet or not ns.valid }}
             - condition: state
               entity_id: weather.openweathermap
               state: rainy
