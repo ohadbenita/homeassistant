@@ -1,0 +1,138 @@
+---
+# The scale drifts by more than a portion over several hours. Compare short,
+# stable windows on either side of a sharp drop, independent of meal times.
+template:
+  - triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    variables:
+      inventory: sensor.ketem_feeder_estimated_remaining
+      source: sensor.cat_feeder_scale_cat_feeder_weight
+      minute: "{{ as_timestamp(trigger.now) | int // 60 }}"
+      previous: "{{ states(inventory) | float(none) }}"
+      fresh: >-
+        {{ is_number(states(source)) and
+           as_timestamp(trigger.now) - as_timestamp(states[source].last_updated) < 90 }}
+      consecutive: "{{ state_attr(inventory, 'sample_minute') == minute - 1 }}"
+      samples: >-
+        {% set prior = state_attr(inventory, 'samples') or [] %}
+        {{ ((prior[-10:] if consecutive else []) + [states(source) | float | round(1)])
+           if fresh else [] }}
+      before: "{{ samples[:5] }}"
+      after: "{{ samples[-5:] }}"
+      stable: "{{ after | count == 5 and after | max - after | min <= 15 }}"
+      # The middle minute may include the dispenser running. Count each step once.
+      # Label the minute when the weight crosses the midpoint of the drop.
+      dispensed_at: >-
+        {{ minute - (6 if samples | count == 11 and samples[5] <= (before[-1] + after[0]) / 2 else 5) }}
+      portion: >-
+        {% set last = state_attr(inventory, 'last_dispense_minute') | int(0) %}
+        {% if stable and samples | count == 11 and before | max - before | min <= 15
+              and before[-1] - after[0] >= 14 and dispensed_at - last >= 10 %}
+          {% set drop = (before | sort)[2] - (after | sort)[2] %}
+          {{ drop | round(0) | int if 15 <= drop <= 65 else 0 }}
+        {% else %}
+          0
+        {% endif %}
+      # Allow for the ~140 g swings in December. Reset only if a larger discrepancy
+      # persists on the same side. Short handling spikes must not reset the stock.
+      weight: "{{ (after | sort)[2] if stable else none }}"
+      discrepancy: >-
+        {% if weight is none or previous is none or portion > 0 %}
+          0
+        {% elif weight - previous >= 180 %}
+          1
+        {% elif previous - weight >= 180 %}
+          -1
+        {% else %}
+          0
+        {% endif %}
+      streak: >-
+        {% set prior = state_attr(inventory, 'offset_minutes') | int(0) %}
+        {{ prior + discrepancy if consecutive and prior * discrepancy > 0 else discrepancy }}
+      # Keep a rolling week of portions, timestamped in Unix minutes.
+      events: >-
+        {% set history = state_attr(inventory, 'dispenses') or [] %}
+        {% set recent = history | selectattr('minute', 'gt', minute - 10080) | list %}
+        {{ recent + ([dict(minute=dispensed_at, grams=portion)] if portion > 0 else []) }}
+    sensor:
+      - name: Ketem feeder estimated remaining
+        unique_id: ketem_feeder_estimated_remaining
+        device_class: weight
+        unit_of_measurement: g
+        state_class: measurement
+        state: >-
+          {% if previous is none or streak | abs >= 30 %}
+            {{ weight }}
+          {% else %}
+            {{ [0, previous - portion] | max }}
+          {% endif %}
+        attributes:
+          sample_minute: "{{ minute }}"
+          samples: "{{ samples }}"
+          offset_minutes: "{{ 0 if streak | abs >= 30 else streak }}"
+          last_dispense_minute: >-
+            {{ dispensed_at if portion > 0 else this.attributes.get('last_dispense_minute') }}
+          dispenses: "{{ events }}"
+          tracking_since: "{{ this.attributes.get('tracking_since') or minute }}"
+      - name: Ketem feeder last dispense
+        unique_id: ketem_feeder_last_dispense
+        device_class: timestamp
+        state: >-
+          {{ as_datetime(dispensed_at * 60) if portion > 0 else as_datetime(this.state, none) }}
+        attributes:
+          grams: "{{ portion if portion > 0 else this.attributes.get('grams') }}"
+
+  - sensor:
+      - name: Ketem feeder last portion
+        unique_id: ketem_feeder_last_portion
+        device_class: weight
+        unit_of_measurement: g
+        state: "{{ state_attr('sensor.ketem_feeder_last_dispense', 'grams') }}"
+
+      - name: Ketem feeder dispensed today
+        unique_id: ketem_feeder_dispensed_today
+        device_class: weight
+        unit_of_measurement: g
+        state: >-
+          {% set events = state_attr('sensor.ketem_feeder_estimated_remaining', 'dispenses') or [] %}
+          {% set midnight = as_timestamp(today_at()) / 60 %}
+          {{ events | selectattr('minute', 'ge', midnight) | sum(attribute='grams') }}
+
+      - name: Ketem feeder estimated level
+        unique_id: ketem_feeder_estimated_level
+        unit_of_measurement: "%"
+        state: >-
+          {% set grams = states('sensor.ketem_feeder_estimated_remaining') | float(none) %}
+          {{ [100, (grams / 15) | round(1)] | min if grams is not none else none }}
+
+      # Start with the observed 206 g over seven days. Replace one day of
+      # that history per day tracked, including days with no dispensing.
+      - name: Ketem feeder daily average
+        unique_id: ketem_feeder_daily_average
+        unit_of_measurement: g/d
+        state: >-
+          {% set entity = 'sensor.ketem_feeder_estimated_remaining' %}
+          {% set events = state_attr(entity, 'dispenses') or [] %}
+          {% set start = state_attr(entity, 'tracking_since') %}
+          {% if start is not none %}
+            {% set days = [7, (as_timestamp(now()) / 60 - start) / 1440] | min %}
+            {{ ((events | sum(attribute='grams') + (7 - days) * 206 / 7) / 7) | round(1) }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+
+      - name: Ketem feeder predicted refill date
+        unique_id: ketem_feeder_predicted_refill_date
+        device_class: date
+        # Match the existing 15% low-food threshold (225 g of 1500 g).
+        state: >-
+          {% set grams = states('sensor.ketem_feeder_estimated_remaining') | float(none) %}
+          {% set rate = states('sensor.ketem_feeder_daily_average') | float(0) %}
+          {% if grams is not none and grams <= 225 %}
+            {{ now().date() }}
+          {% elif grams is not none and rate > 0 %}
+            {{ (now() + timedelta(days=(grams - 225) / rate)).date() }}
+          {% else %}
+            {{ none }}
+          {% endif %}
