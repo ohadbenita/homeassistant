@@ -120,3 +120,33 @@ automation:
       - action: switch.turn_off
         target:
           entity_id: switch.shelly1pmminig3_34b7da8b78c4_switch_0
+
+
+  - alias: "Basement Bed button toggles shelter and basement lights"
+    id: basement_bed_button_toggle_lights
+    mode: queued
+    trigger:
+      - platform: mqtt
+        topic: "z2m-basement/Basement Bed/action"
+        payload: single
+        id: shelter
+      - platform: mqtt
+        topic: "z2m-basement/Basement Bed/action"
+        payload: double
+        id: basement
+    action:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: shelter
+            sequence:
+              - action: switch.toggle
+                target:
+                  entity_id: switch.shelly1pmminig3_34b7da8a0338_switch_0
+          - conditions:
+              - condition: trigger
+                id: basement
+            sequence:
+              - action: switch.toggle
+                target:
+                  entity_id: switch.shellyplus2pm_a0a3b3682b10_switch_0
