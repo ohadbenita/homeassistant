@@ -111,19 +111,19 @@ automation:
       - platform: state
         entity_id:
           - switch.shellyplus2pm_fcb467a557a0_switch_1
-          - switch.kids_bathroom_terrarium_center
+          - switch.kids_bathroom_terrarium_l2
         to: ['on', 'off']
     variables:
       main_light: "{{ states('switch.shellyplus2pm_fcb467a557a0_switch_1') }}"
     condition:
       - condition: template
         value_template: >-
-          {% set center = states('switch.kids_bathroom_terrarium_center') %}
+          {% set center = states('switch.kids_bathroom_terrarium_l2') %}
           {{ main_light in ['on', 'off'] and center in ['on', 'off'] and center != main_light }}
     action:
       - action: "switch.turn_{{ main_light }}"
         target:
-          entity_id: switch.kids_bathroom_terrarium_center
+          entity_id: switch.kids_bathroom_terrarium_l2
 
 
   - alias: 'Kids bathroom i4 switches - Toggle clinic door lock'
