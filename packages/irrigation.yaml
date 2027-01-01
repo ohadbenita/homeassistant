@@ -771,11 +771,11 @@ automation:
             sequence:
               - action: switch.turn_on
                 target:
-                  entity_id: switch.cloak_room_tuya_usb_switch_right
+                  entity_id: switch.cloak_room_tuya_usb_switch_l3
         default:
           - action: switch.turn_off
             target:
-              entity_id: switch.cloak_room_tuya_usb_switch_right
+              entity_id: switch.cloak_room_tuya_usb_switch_l3
 
 
   - alias: Toggle Terrarium LED from NFC tag
@@ -788,7 +788,7 @@ automation:
 
     action:
       - action: switch.toggle
-        entity_id: switch.cloak_room_tuya_usb_switch_right
+        entity_id: switch.cloak_room_tuya_usb_switch_l3
 
 
   - alias: Init watering leakage analyzer entity

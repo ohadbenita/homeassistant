@@ -136,7 +136,7 @@ automation:
                 data:
                   brightness_pct: 100
               - action: switch.turn_on
-                entity_id: switch.cloak_room_tuya_usb_switch_center
+                entity_id: switch.cloak_room_tuya_usb_switch_l2
           - conditions:
               - condition: state
                 entity_id: binary_sensor.breaker_panel_01_contact
@@ -146,7 +146,7 @@ automation:
                 target:
                   entity_id: light.breaker_panel_led_01
               - action: switch.turn_off
-                entity_id: switch.cloak_room_tuya_usb_switch_center
+                entity_id: switch.cloak_room_tuya_usb_switch_l2
         default: []
     mode: single
 
@@ -241,7 +241,7 @@ automation:
             sequence:
               - service: switch.turn_on
                 target:
-                  entity_id: switch.cloak_room_tuya_usb_switch_left
+                  entity_id: switch.cloak_room_tuya_usb_switch_l1
 
           - conditions:
               - condition: trigger
@@ -249,4 +249,4 @@ automation:
             sequence:
               - service: switch.turn_off
                 target:
-                  entity_id: switch.cloak_room_tuya_usb_switch_left
+                  entity_id: switch.cloak_room_tuya_usb_switch_l1
