@@ -14,26 +14,37 @@ template:
         {{ is_number(states(source)) and
            as_timestamp(trigger.now) - as_timestamp(states[source].last_updated) < 90 }}
       consecutive: "{{ state_attr(inventory, 'sample_minute') == minute - 1 }}"
+      # Keep minute detail so a ten-minute check can distinguish a step from
+      # drift. Each batch has ten new samples and up to ten from the last batch.
       samples: >-
         {% set prior = state_attr(inventory, 'samples') or [] %}
-        {{ ((prior[-10:] if consecutive else []) + [states(source) | float | round(1)])
-           if fresh else [] }}
-      before: "{{ samples[:5] }}"
-      after: "{{ samples[-5:] }}"
-      stable: "{{ after | count == 5 and after | max - after | min <= 15 }}"
-      # The middle minute may include the dispenser running. Count each step once.
-      # Label the minute when the weight crosses the midpoint of the drop.
-      dispensed_at: >-
-        {{ minute - (6 if samples | count == 11 and samples[5] <= (before[-1] + after[0]) / 2 else 5) }}
-      portion: >-
-        {% set last = state_attr(inventory, 'last_dispense_minute') | int(0) %}
-        {% if stable and samples | count == 11 and before | max - before | min <= 15
-              and before[-1] - after[0] >= 14 and dispensed_at - last >= 10 %}
-          {% set drop = (before | sort)[2] - (after | sort)[2] %}
-          {{ drop | round(0) | int if 15 <= drop <= 65 else 0 }}
-        {% else %}
-          0
+        {{ (prior[-19:] if consecutive else []) +
+           [states(source) | float | round(1) if fresh else none] }}
+      # Only check for dispensing at :00, :10, :20, :30, :40 and :50.
+      # Scan oldest first. Skip windows spanning an outage and suppress
+      # overlapping detections, including those crossing a batch boundary.
+      dispense: >-
+        {% if minute % 10 == 0 %}
+          {% set last = state_attr(inventory, 'last_dispense_minute') | int(0) %}
+          {% for i in range(samples | count - 10) %}
+            {% set window = samples[i:i+11] %}
+            {% if none in window %}{% continue %}{% endif %}
+            {% set before = window[:5] %}
+            {% set after = window[-5:] %}
+            {% if before[-1] - after[0] < 14 or before | max - before | min > 15
+                  or after | max - after | min > 15 %}{% continue %}{% endif %}
+            {% set drop = (before | sort)[2] - (after | sort)[2] %}
+            {% set end = minute - (samples | count - i - 11) %}
+            {% set at = end - (6 if window[5] <= (before[-1] + after[0]) / 2 else 5) %}
+            {% if 15 <= drop <= 65 and at - last >= 10 %}
+              {{ dict(minute=at, grams=drop | round(0) | int) }}
+              {% break %}
+            {% endif %}
+          {% endfor %}
         {% endif %}
+      portion: "{{ dispense.grams if dispense is mapping else 0 }}"
+      after: "{{ samples[-5:] }}"
+      stable: "{{ after | count == 5 and none not in after and after | max - after | min <= 15 }}"
       # Allow for the ~140 g swings in December. Reset only if a larger discrepancy
       # persists on the same side. Short handling spikes must not reset the stock.
       weight: "{{ (after | sort)[2] if stable else none }}"
@@ -54,7 +65,7 @@ template:
       events: >-
         {% set history = state_attr(inventory, 'dispenses') or [] %}
         {% set recent = history | selectattr('minute', 'gt', minute - 10080) | list %}
-        {{ recent + ([dict(minute=dispensed_at, grams=portion)] if portion > 0 else []) }}
+        {{ recent + ([dispense] if portion > 0 else []) }}
     sensor:
       - name: Ketem feeder estimated remaining
         unique_id: ketem_feeder_estimated_remaining
@@ -72,14 +83,14 @@ template:
           samples: "{{ samples }}"
           offset_minutes: "{{ 0 if streak | abs >= 30 else streak }}"
           last_dispense_minute: >-
-            {{ dispensed_at if portion > 0 else this.attributes.get('last_dispense_minute') }}
+            {{ dispense.minute if portion > 0 else this.attributes.get('last_dispense_minute') }}
           dispenses: "{{ events }}"
           tracking_since: "{{ this.attributes.get('tracking_since') or minute }}"
       - name: Ketem feeder last dispense
         unique_id: ketem_feeder_last_dispense
         device_class: timestamp
         state: >-
-          {{ as_datetime(dispensed_at * 60) if portion > 0 else as_datetime(this.state, none) }}
+          {{ as_datetime(dispense.minute * 60) if portion > 0 else as_datetime(this.state, none) }}
         attributes:
           grams: "{{ portion if portion > 0 else this.attributes.get('grams') }}"
 
